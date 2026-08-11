@@ -20,6 +20,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # JSON API for apps (Django REST Framework)
     path("api/assignments/", include("assignments.urls")),
 
     # Swagger UI Patterns
@@ -29,4 +30,6 @@ urlpatterns = [
         SpectacularSwaggerView.as_view(url_name="schema"),
         name="swagger-ui",
     ),
+    # The simple HTML web page with the add-assignment form
+    path("", include("assignments.web_urls")),
 ]
