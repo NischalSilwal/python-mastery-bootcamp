@@ -110,3 +110,21 @@ class AssignmentViewSet(viewsets.GenericViewSet):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    # PUT / PATCH /assignments/{id}/
+    def update(self, request, pk=None):
+        """Update an existing assignment. PATCH only changes the given fields."""
+        assignment = self.get_object()
+        partial = request.method == "PATCH"
+        serializer = AssignmentSerializer(assignment, data=request.data, partial=partial)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    # DELETE /assignments/{id}/
+    def destroy(self, request, pk=None):
+        """Delete an assignment."""
+        assignment = self.get_object()
+        assignment.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
