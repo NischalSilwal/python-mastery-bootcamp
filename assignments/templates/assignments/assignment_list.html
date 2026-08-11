@@ -45,9 +45,18 @@
             font: inherit;
             font-weight: bold;
             cursor: pointer;
+            text-decoration: none;
         }
         .btn-primary { background: #4f46e5; color: #fff; }
         .btn-secondary { background: #eef0f2; color: #333; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .card-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+        .card-actions form { margin: 0; }
         .assignment-list { list-style: none; margin: 0; padding: 0; }
         .assignment {
             background: #fff;
@@ -171,6 +180,8 @@
                             {% if assignment.is_overdue %}
                                 <span class="overdue">(Overdue)</span>
                             {% endif %}
+                        </p>
+                        <div class="card-actions">
                             {# data-edit-assignment is our hook: clicking it opens the modal in edit mode. #}
                             <a href="#" class="btn btn-secondary" data-edit-assignment
                                data-edit-url="{% url 'assignments:assignment_edit' assignment.pk %}"
@@ -179,7 +190,12 @@
                                data-subject_teacher="{{ assignment.subject_teacher }}"
                                data-description="{{ assignment.description }}"
                                data-due-date="{{ assignment.due_date|date:'Y-m-d' }}">Edit</a>
-                        </p>
+                            {# A tiny form so Delete uses POST (a plain link would use GET). #}
+                            <form method="post" action="{% url 'assignments:assignment_delete' assignment.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
                     </li>
                 {% endfor %}
             </ul>

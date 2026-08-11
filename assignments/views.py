@@ -103,6 +103,13 @@ def assignment_edit(request, pk):
     )
 
 
+def assignment_delete(request, pk):
+    """Delete ONE assignment, then go back to the list page."""
+    assignment = get_object_or_404(Assignment, pk=pk)
+    assignment.delete()
+    return redirect("assignments:assignment_list")
+
+
 # ---------------------------------------------------------------------
 # Below: the existing REST API (Django REST Framework).
 # It is a separate, JSON-based way to talk to the SAME data.
