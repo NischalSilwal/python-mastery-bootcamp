@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 Notes &mdash; Django Templates &amp; HTML</title>
+<style>
+    :root {
+        --accent: #4f46e5;
+        --accent-dark: #4338ca;
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --muted: #64748b;
+        --code-bg: #0f172a;
+        --code-text: #e2e8f0;
+        --code-accent: #a5b4fc;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: #111827;
+        color: #fff;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .topbar .badge-dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+    }
+    .topbar .title { font-weight: 700; font-size: 1rem; }
+    .topbar .subtitle { color: #94a3b8; font-size: 0.85rem; }
+
+    .layout { display: flex; align-items: flex-start; max-width: 1200px; margin: 0 auto; }
+
+    aside {
+        width: 250px;
+        flex: none;
+        position: sticky;
+        top: 64px;
+        height: calc(100vh - 64px);
+        overflow-y: auto;
+        padding: 1.5rem 1rem;
+    }
+    aside h3 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin: 0 0 0.6rem;
+        padding-left: 0.6rem;
+    }
+    aside ol { list-style: none; margin: 0; padding: 0; }
+    aside a {
+        display: block;
+        padding: 0.35rem 0.6rem;
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+    aside a:hover { background: #e9ecf1; color: var(--text); text-decoration: none; }
+    aside a.active { background: var(--accent); color: #fff; }
+
+    main {
+        flex: 1;
+        min-width: 0;
+        max-width: 860px;
+        padding: 2rem 2rem 4rem;
+    }
+
+    section { scroll-margin-top: 80px; }
+    section + section { margin-top: 2.5rem; }
+    h1 { font-size: 1.9rem; margin: 0 0 0.4rem; }
+    h2 {
+        font-size: 1.35rem;
+        margin: 0 0 0.9rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    h2 .sec-num {
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        padding: 0.15rem 0.5rem;
+        flex: none;
+    }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+    p { margin: 0.6rem 0; }
+    .lead { color: var(--muted); }
+    ul, ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    li { margin: 0.25rem 0; }
+    strong { color: #111827; }
+    code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.85em;
+        background: #e9ecf1;
+        border-radius: 4px;
+        padding: 0.1em 0.35em;
+    }
+    .note {
+        background: #eef2ff;
+        border-left: 4px solid var(--accent);
+        border-radius: 0 8px 8px 0;
+        padding: 0.7rem 1rem;
+        margin: 1rem 0;
+        font-size: 0.92rem;
+    }
+
+    /* ---- tables ---- */
+    .tbl-wrap { overflow-x: auto; margin: 0.9rem 0; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 0.9rem;
+    }
+    th {
+        background: #f1f5f9;
+        text-align: left;
+        padding: 0.55rem 0.8rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+    }
+    td {
+        padding: 0.55rem 0.8rem;
+        border-top: 1px solid var(--border);
+        vertical-align: top;
+        word-break: break-word;
+    }
+    tr:first-child td { border-top: none; }
+    table code { background: #eef2ff; }
+
+    /* ---- code blocks with copy button ---- */
+    .codeblock {
+        margin: 1rem 0;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #1e293b;
+        background: var(--code-bg);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .codeblock-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.8rem;
+        background: #1e293b;
+        border-bottom: 1px solid #334155;
+    }
+    .filepath {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.78rem;
+        color: var(--code-accent);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .copy-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border: 1px solid #475569;
+        background: #334155;
+        color: #e2e8f0;
+        font-size: 0.78rem;
+        font-family: inherit;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 0.28rem 0.6rem;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+    }
+    .copy-btn:hover { background: #475569; }
+    .copy-btn.copied { background: #166534; border-color: #22c55e; color: #fff; }
+    .copy-btn svg { display: block; }
+    .copy-btn .icon-check { display: none; }
+    .copy-btn.copied .icon-check { display: block; }
+    .copy-btn.copied .icon-copy { display: none; }
+    pre {
+        margin: 0;
+        padding: 1rem 1.1rem;
+        overflow-x: auto;
+        font-size: 0.85rem;
+        line-height: 1.55;
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    pre code {
+        background: none;
+        padding: 0;
+        border-radius: 0;
+        color: var(--code-text);
+        font-size: inherit;
+        white-space: pre;
+    }
+    pre.lang-py code { color: #cbd5e1; }
+    pre.lang-bash code { color: #86efac; }
+
+    .tree {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.85rem;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.9rem 1.1rem;
+        margin: 0.9rem 0;
+        white-space: pre;
+        overflow-x: auto;
+        color: #334155;
+    }
+    .tree .highlight { color: var(--accent); font-weight: 700; }
+
+    .check-list { list-style: none; padding: 0; }
+    .check-list li {
+        padding: 0.55rem 0.8rem;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        gap: 0.6rem;
+        align-items: baseline;
+    }
+    .check-list li .step { color: var(--accent); font-weight: 700; flex: none; }
+
+    footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+        aside { display: none; }
+        main { padding: 1.2rem; }
+        .topbar .subtitle { display: none; }
+    }
+
+    @media (max-width: 600px) {
+        .topbar { padding: 0.6rem 0.9rem; gap: 0.5rem; }
+        .topbar .title { font-size: 0.95rem; }
+        main { padding: 1rem 0.9rem 3rem; }
+        section { scroll-margin-top: 70px; }
+        section + section { margin-top: 2rem; }
+        h1 { font-size: 1.45rem; }
+        h2 { font-size: 1.15rem; flex-wrap: wrap; }
+        h2 .sec-num { font-size: 0.72rem; }
+        h3 { font-size: 0.98rem; }
+        code { font-size: 0.8em; }
+        .codeblock { margin: 0.8rem 0; border-radius: 8px; }
+        .codeblock-head { padding: 0.4rem 0.6rem; }
+        .filepath { font-size: 0.72rem; }
+        .copy-btn { padding: 0.35rem 0.55rem; font-size: 0.75rem; }
+        pre { padding: 0.8rem 0.85rem; font-size: 0.76rem; line-height: 1.5; }
+        .tbl-wrap { margin: 0.7rem 0; }
+        table { font-size: 0.8rem; }
+        th, td { padding: 0.45rem 0.6rem; }
+        th { font-size: 0.72rem; }
+        .note, .warning { padding: 0.6rem 0.8rem; font-size: 0.88rem; }
+        footer { margin-top: 2rem; font-size: 0.8rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <span class="badge-dot"></span>
+    <span class="title">Day 2 Notes</span>
+    <span class="subtitle">Implementing the Assignment Page Design with Django Templates and HTML</span>
+</div>
+
+<div class="layout">
+
+<aside>
+    <h3>Contents</h3>
+    <ol id="toc">
+        <li><a href="#overview">What you'll build</a></li>
+        <li><a href="#basics">Template basics</a></li>
+        <li><a href="#location">Where the template lives</a></li>
+        <li><a href="#view">The view side (context)</a></li>
+        <li><a href="#forms">The forms.py connection</a></li>
+        <li><a href="#template">Build the template</a></li>
+        <li><a href="#run">Run and test</a></li>
+        <li><a href="#edit-delete">Edit and delete</a></li>
+        <li><a href="#reference">Syntax reference</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#commands">Commands</a></li>
+        <li><a href="#exercises">Exercises</a></li>
+    </ol>
+</aside>
+
+<main>
+
+    <section id="overview">
+        <h2><span class="sec-num">1</span> What you'll build today</h2>
+        <p class="lead">
+            A single web page at <code>/</code> that shows a heading with an
+            &ldquo;Add Assignment&rdquo; button, the list of assignments as cards
+            (or a friendly message when empty), and a popup with the add form.
+            By the end of the day each card also gets &ldquo;Edit&rdquo; and
+            &ldquo;Delete&rdquo; buttons (section 8).
+        </p>
+        <p>
+            When the form is submitted, the data goes to the same URL with POST and the Day 1 view
+            (<code>assignment_list</code> in <code>assignments/views.py</code>) validates it, saves it, and
+            redirects back. The template's only job is to <strong>display</strong> data &mdash; all saving still
+            happens on the server. The file we build today:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/templates/assignments/assignment_list.html</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>assignments/templates/assignments/assignment_list.html</code></pre>
+        </div>
+    </section>
+
+    <section id="basics">
+        <h2><span class="sec-num">2</span> Django template basics</h2>
+        <p>
+            A Django template is an HTML file with a little Django &ldquo;magic&rdquo; inside. When the browser
+            asks for the page, Django reads the template, replaces the special tags with real data, and only then
+            sends the finished HTML. The magic comes in three forms:
+        </p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Syntax</th><th>What it does</th><th>Example</th></tr></thead>
+                <tbody>
+                    <tr><td><code>{{ variable }}</code></td><td>Outputs a value (prints it into the page).</td><td><code>{{ assignment.title }}</code></td></tr>
+                    <tr><td><code>{% tag %}</code></td><td>Runs logic: loops, conditions, security tags.</td><td><code>{% if assignments %}</code></td></tr>
+                    <tr><td><code>{# comment #}</code></td><td>A template comment. Not sent to the browser.</td><td><code>{# this is a note #}</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            Django also supports <strong>filters</strong>: you put a <code>|</code> after a value to transform it.
+        </p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Filter</th><th>Example</th><th>Result</th></tr></thead>
+                <tbody>
+                    <tr><td><code>length</code></td><td><code>{{ assignments|length }}</code></td><td>The number of items in the list.</td></tr>
+                    <tr><td><code>slugify</code></td><td><code>{{ "In Progress"|slugify }}</code></td><td><code>in-progress</code> (lowercase, dashes instead of spaces).</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            Templates keep <strong>design</strong> (HTML/CSS) separate from <strong>logic</strong> (Python).
+            The Python code lives in <code>views.py</code>; the design lives in the template.
+        </p>
+    </section>
+
+    <section id="location">
+        <h2><span class="sec-num">3</span> Where the template lives</h2>
+        <p>
+            Templates live inside the app, in a folder named <code>templates</code>, followed by a folder named
+            after the app:
+        </p>
+        <div class="tree">assignments/
+`-- templates/
+    `-- assignments/
+        `-- <span class="highlight">assignment_list.html</span></div>
+        <p>
+            Why the repeated <code>assignments/</code> folder? Django collects templates from every app in
+            <code>INSTALLED_APPS</code>. Without the inner folder, a file named <code>assignment_list.html</code>
+            in two different apps would collide. The setting that makes this work is in
+            <code>config/settings.py</code>:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">config/settings.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [],
+        'APP_DIRS': True,
+        ...
+    },
+]</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Setting</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>APP_DIRS: True</code></td><td>Tells Django &ldquo;look for a <code>templates/</code> folder inside every app&rdquo;.</td></tr>
+                    <tr><td><code>DIRS: []</code></td><td>Optional extra project-wide template folders. Empty here because each app carries its own templates.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">The path in <code>render()</code> is relative to the <code>templates/</code> folder, so
+            <code>"assignments/assignment_list.html"</code> means the file inside
+            <code>assignments/templates/assignments/</code>.</div>
+    </section>
+
+    <section id="view">
+        <h2><span class="sec-num">4</span> The view side (context)</h2>
+        <p>
+            The view sends data to the template through the <strong>context</strong> dictionary. The keys become
+            the variable names in the template:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/views.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>return render(
+    request,
+    "assignments/assignment_list.html",   # the path inside templates/
+    {"form": form, "assignments": assignments},   # the context
+)</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>View key</th><th>Template variable</th><th>What it is</th></tr></thead>
+                <tbody>
+                    <tr><td><code>"form"</code></td><td><code>{{ form }}</code></td><td>The form object. Access fields like <code>{{ form.title }}</code> and errors like <code>{{ form.title.errors }}</code>.</td></tr>
+                    <tr><td><code>"assignments"</code></td><td><code>{{ assignments }}</code></td><td>The queryset of all assignments. Loop over it with <code>{% for assignment in assignments %}</code>.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>The same template serves both GET and POST:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Method</th><th>View behavior</th><th>What the template shows</th></tr></thead>
+                <tbody>
+                    <tr><td>GET</td><td>Fresh empty form, full queryset.</td><td>Page with the form (closed popup) and the list of assignments.</td></tr>
+                    <tr><td>POST (valid)</td><td>Saves, redirects to GET.</td><td>After the redirect, the new assignment appears in the list.</td></tr>
+                    <tr><td>POST (invalid)</td><td>Re-renders with <code>form.errors</code>.</td><td>The popup opens automatically (JavaScript) and each bad field shows its error.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="forms">
+        <h2><span class="sec-num">5</span> The forms.py connection</h2>
+        <p>
+            The template never says &ldquo;this is a text field&rdquo; or &ldquo;this is a date&rdquo;.
+            <code>AssignmentForm</code> already knows:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/forms.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>class Meta:
+    model = Assignment
+    fields = ["title", "course", "subject_teacher", "description", "due_date"]
+    widgets = {
+        "due_date": forms.DateInput(attrs={"type": "date"}),
+        "description": forms.Textarea(attrs={"rows": 3}),
+    }</code></pre>
+        </div>
+        <p>
+            The <code>fields</code> list decides which <code>{{ form.&lt;name&gt; }}</code> variables exist, and
+            the <code>widgets</code> decide how they render (date picker, textarea). Notice <code>status</code> is
+            not in the form, so the form cannot change it; new assignments get the model default (<code>Pending</code>).
+        </p>
+    </section>
+
+    <section id="template">
+        <h2><span class="sec-num">6</span> Build the template</h2>
+        <p>
+            Create the folders and the file by hand (there is no scaffold command). The file is built in steps,
+            shown below in order. Each step is copyable on its own; the complete file is at the end.
+        </p>
+
+        <h3>6.1 The HTML skeleton</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; skeleton</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;My Assignments&lt;/title&gt;
+    &lt;style&gt;
+        ...
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    ...
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>&lt;!DOCTYPE html&gt;</code></td><td>Marks this as a modern HTML5 page.</td></tr>
+                    <tr><td><code>&lt;html lang="en"&gt;</code></td><td>Root element; declares the page language for screen readers and search engines.</td></tr>
+                    <tr><td><code>&lt;meta charset="UTF-8"&gt;</code></td><td>Character encoding, so letters, dashes, and symbols display correctly.</td></tr>
+                    <tr><td><code>&lt;meta name="viewport" ...&gt;</code></td><td>Makes the page scale correctly on phones and tablets.</td></tr>
+                    <tr><td><code>&lt;title&gt;My Assignments&lt;/title&gt;</code></td><td>The text shown on the browser tab.</td></tr>
+                    <tr><td><code>&lt;style&gt; ... &lt;/style&gt;</code></td><td>The page's CSS, written inline in this file.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Key CSS design decisions (full CSS is in the complete file at the end):</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>CSS rule</th><th>What it does for the design</th></tr></thead>
+                <tbody>
+                    <tr><td><code>body</code></td><td>Light gray page background and a common font stack, so text is readable everywhere.</td></tr>
+                    <tr><td><code>header, main</code></td><td>Centers content and limits width to <code>720px</code> so lines do not stretch across huge screens.</td></tr>
+                    <tr><td><code>.btn</code></td><td>Consistent buttons: rounded corners, padding, bold text, pointer cursor.</td></tr>
+                    <tr><td><code>.btn-primary</code></td><td>The main action button is indigo with white text.</td></tr>
+                    <tr><td><code>.btn-secondary</code></td><td>The cancel button is gray, so the primary button stands out.</td></tr>
+                    <tr><td><code>.assignment</code></td><td>Each assignment is a white &ldquo;card&rdquo; with a light border and rounded corners.</td></tr>
+                    <tr><td><code>.assignment-top</code></td><td>Title on the left, status badge on the right of one row.</td></tr>
+                    <tr><td><code>.badge</code></td><td>The status badge is a pill (fully rounded), small and bold.</td></tr>
+                    <tr><td><code>.badge--pending / --in-progress / --completed</code></td><td>Each status gets its own soft background and darker text (amber, blue, green).</td></tr>
+                    <tr><td><code>.overdue</code></td><td>Overdue assignments get red bold text.</td></tr>
+                    <tr><td><code>.empty</code></td><td>The empty state is a dashed box, clearly different from real cards.</td></tr>
+                    <tr><td><code>dialog</code></td><td>Popup is at most <code>460px</code> wide (or 94% of the screen on phones).</td></tr>
+                    <tr><td><code>dialog::backdrop</code></td><td>The area behind the popup is a dark overlay.</td></tr>
+                    <tr><td><code>.field label</code></td><td>Form labels are small and bold.</td></tr>
+                    <tr><td><code>.errorlist</code></td><td>Validation errors appear in red.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>None of this is Django-specific &mdash; it is ordinary CSS. Django only fills in the <strong>data</strong> inside the HTML tags.</p>
+
+        <h3>6.2 The header with the Add Assignment button</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; header</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;header&gt;
+    &lt;h1&gt;My Assignments&lt;/h1&gt;
+    &lt;p&gt;Keep track of your assignments and their due dates.&lt;/p&gt;
+    {# data-open-modal is our hook: the JavaScript at the bottom finds every button with it. #}
+    &lt;button type="button" class="btn btn-primary" data-open-modal&gt;+ Add Assignment&lt;/button&gt;
+&lt;/header&gt;</code></pre>
+        </div>
+        <p>
+            <code>&lt;button type="button" ... data-open-modal&gt;</code>: <code>type="button"</code> means it does
+            nothing by itself; the JavaScript at the bottom uses the <code>data-open-modal</code> attribute to find
+            it and open the popup. <code>{# ... #}</code> is a Django template comment &mdash; it never reaches the browser.
+        </p>
+
+        <h3>6.3 The assignment list (where Django does the work)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; main list</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;main&gt;
+    {# If there are assignments, show them as cards. If the list is empty, show the friendly message. #}
+    {% if assignments %}
+        &lt;h2&gt;Assignments ({{ assignments|length }})&lt;/h2&gt;
+        &lt;ul class="assignment-list"&gt;
+            {# The for tag loops over the assignments, one at a time; each one is called "assignment". #}
+            {% for assignment in assignments %}
+                &lt;li class="assignment"&gt;
+                    &lt;div class="assignment-top"&gt;
+                        &lt;h3&gt;{{ assignment.title }}&lt;/h3&gt;
+                        {# slugify turns the status into a CSS class, e.g. "In Progress" -&gt; "in-progress". #}
+                        &lt;span class="badge badge--{{ assignment.status|slugify }}"&gt;{{ assignment.status }}&lt;/span&gt;
+                    &lt;/div&gt;
+
+                    {# Optional fields are shown only if they are filled in. #}
+                    {% if assignment.course %}
+                        &lt;p class="meta"&gt;Course: {{ assignment.course }}&lt;/p&gt;
+                    {% endif %}
+                    {% if assignment.subject_teacher %}
+                        &lt;p class="meta"&gt;Teacher: {{ assignment.subject_teacher }}&lt;/p&gt;
+                    {% endif %}
+
+                    {% if assignment.description %}
+                        &lt;p class="description"&gt;{{ assignment.description }}&lt;/p&gt;
+                    {% endif %}
+
+                    &lt;p class="due"&gt;
+                        Due: {{ assignment.due_date }}
+                        {# is_overdue is a @property on the model. #}
+                        {% if assignment.is_overdue %}
+                            &lt;span class="overdue"&gt;(Overdue)&lt;/span&gt;
+                        {% endif %}
+                    &lt;/p&gt;
+                &lt;/li&gt;
+            {% endfor %}
+        &lt;/ul&gt;
+    {% else %}
+        &lt;div class="empty"&gt;
+            &lt;p&gt;No assignments yet.&lt;/p&gt;
+            &lt;button type="button" class="btn btn-primary" data-open-modal&gt;+ Add Assignment&lt;/button&gt;
+        &lt;/div&gt;
+    {% endif %}
+&lt;/main&gt;</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>{% if assignments %}</code></td><td>An empty queryset is &ldquo;false&rdquo; in a template, so this is true only when there is at least one assignment.</td></tr>
+                    <tr><td><code>{{ assignments|length }}</code></td><td>The <code>length</code> filter counts the items in the heading.</td></tr>
+                    <tr><td><code>{% for assignment in assignments %}</code></td><td>Loops over the queryset; each item is available as <code>assignment</code>.</td></tr>
+                    <tr><td><code>{{ assignment.title }}</code></td><td>Prints the title by reading the model field.</td></tr>
+                    <tr><td><code>badge--{{ assignment.status|slugify }}</code></td><td><code>slugify</code> turns the status into a CSS-safe class: <code>"In Progress"</code> becomes <code>in-progress</code>, matching <code>.badge--in-progress</code> in the CSS. If a future status were added, its CSS class would need to exist too.</td></tr>
+                    <tr><td><code>{% if assignment.course %}</code> etc.</td><td>Optional fields are shown only when not empty (<code>blank=True</code> fields can be empty strings, which are &ldquo;false&rdquo;).</td></tr>
+                    <tr><td><code>{{ assignment.due_date }}</code></td><td>Django prints a <code>DateField</code> as <code>YYYY-MM-DD</code>.</td></tr>
+                    <tr><td><code>{% if assignment.is_overdue %}</code></td><td>Calls the <code>is_overdue</code> <strong>property</strong> on the model &mdash; written without parentheses in a template.</td></tr>
+                    <tr><td><code>{% else %}</code></td><td>Runs when the list is empty and shows the friendly dashed-box message.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note"><strong>Why the template is safe:</strong> everything between <code>{{ }}</code> is
+            HTML-escaped by Django. If a title contained <code>&lt;script&gt;</code>, Django would print it as plain
+            text instead of running it &mdash; free protection against XSS.</div>
+
+        <h3>6.4 The form in a popup (modal)</h3>
+        <p>The form lives inside a <code>&lt;dialog&gt;</code>, the built-in HTML popup element.</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; dialog form</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;dialog id="add-modal" aria-labelledby="modal-title"&gt;
+    {# method="post" sends the form data to this same URL. #}
+    &lt;form method="post" class="modal-form"&gt;
+        {# csrf_token is a security tag Django requires on forms that save data. #}
+        {% csrf_token %}
+
+        &lt;div class="modal-head"&gt;
+            &lt;h2 id="modal-title"&gt;Add Assignment&lt;/h2&gt;
+            &lt;button type="button" class="modal-close" data-close-modal aria-label="Close"&gt;x&lt;/button&gt;
+        &lt;/div&gt;
+
+        {# Each field is written out by hand so we control the layout; Django builds the inputs. #}
+        &lt;div class="field"&gt;
+            &lt;label for="{{ form.title.id_for_label }}"&gt;
+                Title &lt;span class="required"&gt;*&lt;/span&gt;
+            &lt;/label&gt;
+            {{ form.title }}
+            {# If this field failed validation, Django prints the errors. #}
+            {{ form.title.errors }}
+        &lt;/div&gt;
+
+        &lt;div class="field"&gt;
+            &lt;label for="{{ form.course.id_for_label }}"&gt;Course&lt;/label&gt;
+            {{ form.course }}
+            {{ form.course.errors }}
+        &lt;/div&gt;
+
+        &lt;div class="field"&gt;
+            &lt;label for="{{ form.subject_teacher.id_for_label }}"&gt;Subject Teacher&lt;/label&gt;
+            {{ form.subject_teacher }}
+            {{ form.subject_teacher.errors }}
+        &lt;/div&gt;
+
+        &lt;div class="field"&gt;
+            &lt;label for="{{ form.description.id_for_label }}"&gt;Description&lt;/label&gt;
+            {{ form.description }}
+            {{ form.description.errors }}
+        &lt;/div&gt;
+
+        &lt;div class="field"&gt;
+            &lt;label for="{{ form.due_date.id_for_label }}"&gt;
+                Due Date &lt;span class="required"&gt;*&lt;/span&gt;
+            &lt;/label&gt;
+            {# The type="date" widget turns this into a date picker. #}
+            {{ form.due_date }}
+            {{ form.due_date.errors }}
+        &lt;/div&gt;
+
+        &lt;div class="modal-foot"&gt;
+            {# type="button" means "do nothing" - our JavaScript closes the popup. #}
+            &lt;button type="button" class="btn btn-secondary" data-close-modal&gt;Cancel&lt;/button&gt;
+            {# type="submit" sends the form to Django, which saves it. #}
+            &lt;button type="submit" class="btn btn-primary"&gt;Add Assignment&lt;/button&gt;
+        &lt;/div&gt;
+    &lt;/form&gt;
+&lt;/dialog&gt;</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>&lt;dialog id="add-modal"&gt;</code></td><td>The built-in HTML popup element. Hidden by default; gives the dark backdrop and Escape-key close for free.</td></tr>
+                    <tr><td><code>aria-labelledby="modal-title"</code></td><td>Accessibility: tells screen readers the popup is labelled by the heading with <code>id="modal-title"</code>.</td></tr>
+                    <tr><td><code>&lt;form method="post"&gt;</code></td><td>Sends the form data to the same URL with a POST request (the Day 1 view handles it).</td></tr>
+                    <tr><td><code>{% csrf_token %}</code></td><td>Outputs a hidden security token. Django requires it on any form that changes data &mdash; without it, a POST returns <code>403 Forbidden</code>.</td></tr>
+                    <tr><td><code>type="button"</code></td><td>On the &ldquo;x&rdquo; and &ldquo;Cancel&rdquo; buttons, prevents submitting the form; JavaScript closes the popup.</td></tr>
+                    <tr><td><code>label for="{{ form.title.id_for_label }}"</code></td><td>Links the label to the input Django generated, so clicking the label focuses it.</td></tr>
+                    <tr><td><code>{{ form.title }}</code></td><td>Django renders the input element with the correct <code>name</code>, <code>id</code>, <code>type</code>, and the submitted value when validation failed. You do not write the <code>&lt;input&gt;</code> HTML by hand.</td></tr>
+                    <tr><td><code>{{ form.title.errors }}</code></td><td>Renders this field's validation errors in red; outputs nothing when there are no errors.</td></tr>
+                    <tr><td><code>type="submit"</code></td><td>The &ldquo;Add Assignment&rdquo; button submits the form to Django, which saves it and redirects.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note"><strong>Why fields are written one by one:</strong> the shortcut <code>{{ form.as_p }}</code>
+            prints all fields automatically but with no layout control. Hand-writing each field (label + input +
+            errors in a <code>.field</code> div) controls spacing, required asterisks, and error placement &mdash;
+            hence the same pattern repeated five times.</div>
+
+        <h3>6.5 The small JavaScript (open and close the popup)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; script</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;script&gt;
+    // Find the popup and every "Add Assignment" button.
+    const modal = document.getElementById('add-modal');
+    const openButtons = document.querySelectorAll('[data-open-modal]');
+
+    // Clicking an "Add Assignment" button opens the popup.
+    openButtons.forEach((button) =&gt; {
+        button.addEventListener('click', () =&gt; modal.showModal());
+    });
+
+    // The "x" button and the "Cancel" button close the popup.
+    modal.querySelectorAll('[data-close-modal]').forEach((button) =&gt; {
+        button.addEventListener('click', () =&gt; modal.close());
+    });
+
+    // Clicking the dark area outside the popup also closes it.
+    modal.addEventListener('click', (event) =&gt; {
+        if (event.target === modal) {
+            modal.close();
+        }
+    });
+
+    // If the form was sent back with validation errors, open the
+    // popup again so the student can see what to fix.
+    {% if form.errors %}
+    modal.showModal();
+    {% endif %}
+&lt;/script&gt;</code></pre>
+        </div>
+        <p>
+            <code>document.getElementById('add-modal')</code> finds the <code>&lt;dialog&gt;</code>;
+            <code>document.querySelectorAll('[data-open-modal]')</code> finds every open button;
+            <code>showModal()</code> opens and <code>close()</code> closes. Clicking the dialog itself (the dark
+            area) closes it, because <code>event.target === modal</code> is only true for clicks on the backdrop.
+            The <code>{% if form.errors %}</code> tag inside the script is the only template tag in it: when a POST
+            failed validation, the view re-renders the page and this reopens the popup so the student sees the errors.
+        </p>
+        <p>
+            This is the server and browser working together: <strong>saving is done by Django (server-side), and
+            JavaScript only opens and closes the popup.</strong>
+        </p>
+
+        <h3>6.6 The complete file</h3>
+        <p>The whole file, top to bottom &mdash; long explanatory comments removed and CSS condensed to one line per rule:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/templates/assignments/assignment_list.html</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;My Assignments&lt;/title&gt;
+    &lt;style&gt;
+        body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6f8; color: #222; }
+        header, main { max-width: 720px; margin: 0 auto; padding: 1rem; }
+        header { padding-bottom: 0; }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.1rem; }
+        .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; font: inherit; font-weight: bold; cursor: pointer; }
+        .btn-primary { background: #4f46e5; color: #fff; }
+        .btn-secondary { background: #eef0f2; color: #333; }
+        .assignment-list { list-style: none; margin: 0; padding: 0; }
+        .assignment { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 0.6rem; }
+        .assignment-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+        .assignment-top h3 { margin: 0; }
+        .meta, .due { color: #666; font-size: 0.85rem; margin: 0.3rem 0 0; }
+        .overdue { color: #b91c1c; font-weight: bold; }
+        .badge { font-size: 0.7rem; font-weight: bold; padding: 0.2rem 0.5rem; border-radius: 999px; }
+        .badge--pending { background: #fef3c7; color: #92400e; }
+        .badge--in-progress { background: #dbeafe; color: #1e40af; }
+        .badge--completed { background: #dcfce7; color: #166534; }
+        .empty { background: #fff; border: 1px dashed #ddd; border-radius: 8px; text-align: center; padding: 2rem 1rem; }
+        .empty p { color: #666; }
+        dialog { border: 1px solid #ddd; border-radius: 10px; padding: 0; width: min(460px, 94vw); max-height: 90vh; overflow-y: auto; }
+        dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+        .modal-form { padding: 1.2rem; }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .modal-head h2 { margin: 0; }
+        .modal-close { border: none; background: none; font-size: 1.4rem; cursor: pointer; color: #666; }
+        .field { margin-bottom: 0.9rem; }
+        .field label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 0.25rem; }
+        .required { color: #dc2626; }
+        .field input, .field select, .field textarea { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 6px; font: inherit; }
+        .errorlist { color: #dc2626; font-size: 0.8rem; margin: 0.2rem 0 0; padding: 0; list-style: none; }
+        .modal-foot { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid #ddd; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+    &lt;header&gt;
+        &lt;h1&gt;My Assignments&lt;/h1&gt;
+        &lt;p&gt;Keep track of your assignments and their due dates.&lt;/p&gt;
+        &lt;button type="button" class="btn btn-primary" data-open-modal&gt;+ Add Assignment&lt;/button&gt;
+    &lt;/header&gt;
+
+    &lt;main&gt;
+        {% if assignments %}
+            &lt;h2&gt;Assignments ({{ assignments|length }})&lt;/h2&gt;
+            &lt;ul class="assignment-list"&gt;
+                {% for assignment in assignments %}
+                    &lt;li class="assignment"&gt;
+                        &lt;div class="assignment-top"&gt;
+                            &lt;h3&gt;{{ assignment.title }}&lt;/h3&gt;
+                            &lt;span class="badge badge--{{ assignment.status|slugify }}"&gt;{{ assignment.status }}&lt;/span&gt;
+                        &lt;/div&gt;
+                        {% if assignment.course %}
+                            &lt;p class="meta"&gt;Course: {{ assignment.course }}&lt;/p&gt;
+                        {% endif %}
+                        {% if assignment.subject_teacher %}
+                            &lt;p class="meta"&gt;Teacher: {{ assignment.subject_teacher }}&lt;/p&gt;
+                        {% endif %}
+                        {% if assignment.description %}
+                            &lt;p class="description"&gt;{{ assignment.description }}&lt;/p&gt;
+                        {% endif %}
+                        &lt;p class="due"&gt;
+                            Due: {{ assignment.due_date }}
+                            {% if assignment.is_overdue %}
+                                &lt;span class="overdue"&gt;(Overdue)&lt;/span&gt;
+                            {% endif %}
+                        &lt;/p&gt;
+                    &lt;/li&gt;
+                {% endfor %}
+            &lt;/ul&gt;
+        {% else %}
+            &lt;div class="empty"&gt;
+                &lt;p&gt;No assignments yet.&lt;/p&gt;
+                &lt;button type="button" class="btn btn-primary" data-open-modal&gt;+ Add Assignment&lt;/button&gt;
+            &lt;/div&gt;
+        {% endif %}
+    &lt;/main&gt;
+
+    &lt;dialog id="add-modal" aria-labelledby="modal-title"&gt;
+        &lt;form method="post" class="modal-form"&gt;
+            {% csrf_token %}
+            &lt;div class="modal-head"&gt;
+                &lt;h2 id="modal-title"&gt;Add Assignment&lt;/h2&gt;
+                &lt;button type="button" class="modal-close" data-close-modal aria-label="Close"&gt;x&lt;/button&gt;
+            &lt;/div&gt;
+
+            &lt;div class="field"&gt;
+                &lt;label for="{{ form.title.id_for_label }}"&gt;Title &lt;span class="required"&gt;*&lt;/span&gt;&lt;/label&gt;
+                {{ form.title }}
+                {{ form.title.errors }}
+            &lt;/div&gt;
+
+            &lt;div class="field"&gt;
+                &lt;label for="{{ form.course.id_for_label }}"&gt;Course&lt;/label&gt;
+                {{ form.course }}
+                {{ form.course.errors }}
+            &lt;/div&gt;
+
+            &lt;div class="field"&gt;
+                &lt;label for="{{ form.subject_teacher.id_for_label }}"&gt;Subject Teacher&lt;/label&gt;
+                {{ form.subject_teacher }}
+                {{ form.subject_teacher.errors }}
+            &lt;/div&gt;
+
+            &lt;div class="field"&gt;
+                &lt;label for="{{ form.description.id_for_label }}"&gt;Description&lt;/label&gt;
+                {{ form.description }}
+                {{ form.description.errors }}
+            &lt;/div&gt;
+
+            &lt;div class="field"&gt;
+                &lt;label for="{{ form.due_date.id_for_label }}"&gt;Due Date &lt;span class="required"&gt;*&lt;/span&gt;&lt;/label&gt;
+                {{ form.due_date }}
+                {{ form.due_date.errors }}
+            &lt;/div&gt;
+
+            &lt;div class="modal-foot"&gt;
+                &lt;button type="button" class="btn btn-secondary" data-close-modal&gt;Cancel&lt;/button&gt;
+                &lt;button type="submit" class="btn btn-primary"&gt;Add Assignment&lt;/button&gt;
+            &lt;/div&gt;
+        &lt;/form&gt;
+    &lt;/dialog&gt;
+
+    &lt;script&gt;
+        const modal = document.getElementById('add-modal');
+        const openButtons = document.querySelectorAll('[data-open-modal]');
+
+        openButtons.forEach((button) =&gt; {
+            button.addEventListener('click', () =&gt; modal.showModal());
+        });
+
+        modal.querySelectorAll('[data-close-modal]').forEach((button) =&gt; {
+            button.addEventListener('click', () =&gt; modal.close());
+        });
+
+        modal.addEventListener('click', (event) =&gt; {
+            if (event.target === modal) {
+                modal.close();
+            }
+        });
+
+        {% if form.errors %}
+        modal.showModal();
+        {% endif %}
+    &lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+    </section>
+
+    <section id="run">
+        <h2><span class="sec-num">7</span> Run it and test the whole flow</h2>
+        <p>Start the server and open <code>http://127.0.0.1:8000/</code>:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python manage.py runserver</code></pre>
+        </div>
+        <ul class="check-list">
+            <li><span class="step">Fresh database</span><span>The empty state box &ldquo;No assignments yet.&rdquo; appears with an Add Assignment button.</span></li>
+            <li><span class="step">Click &ldquo;+ Add Assignment&rdquo;</span><span>The popup opens with a dark backdrop behind it.</span></li>
+            <li><span class="step">Submit with empty required fields</span><span>The popup stays open (JavaScript reopens it) and &ldquo;This field is required.&rdquo; errors appear in red under Title and Due Date.</span></li>
+            <li><span class="step">Fill the form and submit</span><span>The popup closes (the save succeeded and the view redirected). The new assignment appears as a card.</span></li>
+            <li><span class="step">Assignment card</span><span>Title on the left, &ldquo;Pending&rdquo; badge on the right, optional fields shown only if filled, &ldquo;Due: YYYY-MM-DD&rdquo; at the bottom.</span></li>
+            <li><span class="step">Status badge</span><span>The badge has the amber &ldquo;pending&rdquo; style because <code>slugify</code> turned <code>Pending</code> into <code>pending</code> and the CSS class <code>badge--pending</code> exists.</span></li>
+            <li><span class="step">Overdue marker</span><span>Create an assignment with a past due date and status not Completed; the card shows &ldquo;(Overdue)&rdquo; in red.</span></li>
+            <li><span class="step">Page source (Ctrl+U)</span><span><code>{{ ... }}</code>, <code>{% ... %}</code>, and <code>{# ... #}</code> are gone; the browser received only plain HTML with the real data.</span></li>
+        </ul>
+        <p>What happens for each request:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">request flow</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>GET /  -&gt;  view: empty form + all assignments  -&gt;  template rendered  -&gt;  HTML page
+POST / -&gt;  view: validate + save               -&gt;  redirect (GET /)   -&gt;  updated list
+POST / -&gt;  view: invalid data                  -&gt;  re-render template with form.errors
+          -&gt;  the {% if form.errors %} in the script opens the popup again</code></pre>
+        </div>
+    </section>
+
+    <section id="edit-delete">
+        <h2><span class="sec-num">8</span> Edit and delete an assignment</h2>
+        <p class="lead">
+            The page can add assignments but not change or remove them. Next we make every card
+            editable: an &ldquo;Edit&rdquo; button reopens the popup pre-filled with that assignment&rsquo;s
+            data, and a &ldquo;Delete&rdquo; button removes it. This needs two new URLs, two new views, and a
+            small template change &mdash; the <code>&lt;dialog&gt;</code> form from section 6 is reused as-is.
+        </p>
+        <p>
+            Day 1 left <code>assignments/web_urls.py</code> with a single route and
+            <code>config/urls.py</code> including it at <code>/</code>. We now add two routes, one per action:
+        </p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>URL</th><th>View</th><th>Purpose</th></tr></thead>
+                <tbody>
+                    <tr><td><code>/&lt;int:pk&gt;/edit/</code></td><td><code>assignment_edit</code></td><td>GET fills the form with one assignment; POST saves the changes.</td></tr>
+                    <tr><td><code>/&lt;int:pk&gt;/delete/</code></td><td><code>assignment_delete</code></td><td>Deletes one assignment, then redirects back to the list.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note"><code>int:pk</code> tells Django &ldquo;match any whole number here&rdquo; and pass it to the
+            view as the <code>pk</code> argument &mdash; the primary key of the assignment.</div>
+
+        <h3>8.1 <code>assignments/web_urls.py</code> &mdash; the two new routes</h3>
+        <p>
+            Replace <code>assignments/web_urls.py</code> with this version. The <code>name=</code> values let the
+            template and views refer to each route by name instead of hard-coding the path.
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/web_urls.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>from django.urls import path
+
+from . import views
+
+# Namespace for this URL file. It lets templates say
+# {% url "assignments:assignment_list" %} instead of
+# hard-coding "/" inside every template.
+app_name = "assignments"
+
+urlpatterns = [
+    # An empty path ("") means "the root of this URL include".
+    # The view assignment_list handles both GET and POST.
+    path("", views.assignment_list, name="assignment_list"),
+    # Edit one assignment: /1/edit/
+    path("&lt;int:pk&gt;/edit/", views.assignment_edit, name="assignment_edit"),
+    # Delete one assignment: /1/delete/
+    path("&lt;int:pk&gt;/delete/", views.assignment_delete, name="assignment_delete"),
+]</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Route</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>path("", views.assignment_list, ...)</code></td><td>The site root (<code>/</code>); the Day 1 view that shows the page and handles the &ldquo;add&rdquo; form.</td></tr>
+                    <tr><td><code>path("&lt;int:pk&gt;/edit/", views.assignment_edit, ...)</code></td><td>Matches <code>/1/edit/</code>, <code>/2/edit/</code>, and so on, passing the number as <code>pk</code>.</td></tr>
+                    <tr><td><code>path("&lt;int:pk&gt;/delete/", views.assignment_delete, ...)</code></td><td>Matches <code>/1/delete/</code>, <code>/2/delete/</code>, and so on.</td></tr>
+                    <tr><td><code>name="assignment_edit"</code> / <code>name="assignment_delete"</code></td><td>Used by <code>{% url "assignments:assignment_edit" assignment.pk %}</code> in the template and by <code>redirect("assignments:assignment_edit")</code> in the views.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>8.2 <code>config/urls.py</code> &mdash; import the new file</h3>
+        <p>
+            <code>config/urls.py</code> must include <code>assignments.web_urls</code> so Django can see those
+            routes. If you followed Day 1, the last line is already there &mdash; keep it:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">config/urls.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    # JSON API for apps (Django REST Framework)
+    path("api/assignments/", include("assignments.urls")),
+    # The simple HTML web page with the add-assignment form
+    path("", include("assignments.web_urls")),
+]</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Line</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>from django.urls import include, path</code></td><td><code>include</code> is needed to delegate to another URL file.</td></tr>
+                    <tr><td><code>path("", include("assignments.web_urls"))</code></td><td>Everything not matched above falls to <code>assignments/web_urls.py</code> &mdash; the <code>/</code> page, <code>/&lt;id&gt;/edit/</code>, and <code>/&lt;id&gt;/delete/</code>.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>8.3 <code>assignments/views.py</code> &mdash; the two new views</h3>
+        <p>
+            Add these two functions to <code>assignments/views.py</code>, right below <code>assignment_list</code>.
+            They already use the imports from Day 1: <code>get_object_or_404</code>, <code>redirect</code>,
+            <code>render</code>, <code>AssignmentForm</code>, and <code>Assignment</code>.
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/views.py &mdash; new views</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>def assignment_edit(request, pk):
+    """
+    Edit ONE existing assignment.
+
+    POST -&gt; save the changes, then go back to the list page.
+    GET  -&gt; show the list page with the modal open in "Edit" mode.
+    """
+    assignment = get_object_or_404(Assignment, pk=pk)
+
+    if request.method == "POST":
+        form = AssignmentForm(request.POST, instance=assignment)
+        if form.is_valid():
+            form.save()
+            return redirect("assignments:assignment_list")
+    else:
+        form = AssignmentForm(instance=assignment)
+
+    return render(
+        request,
+        "assignments/assignment_list.html",
+        {
+            "form": form,
+            "assignments": Assignment.objects.all(),
+            "edit_pk": pk,  # tells the template to open the modal in edit mode
+        },
+    )
+
+
+def assignment_delete(request, pk):
+    """Delete ONE assignment, then go back to the list page."""
+    assignment = get_object_or_404(Assignment, pk=pk)
+    assignment.delete()
+    return redirect("assignments:assignment_list")</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>get_object_or_404(Assignment, pk=pk)</code></td><td>Fetches the assignment with that primary key; if none exists, Django returns a <code>404</code> page instead of crashing.</td></tr>
+                    <tr><td><code>AssignmentForm(request.POST, instance=assignment)</code></td><td>The <code>instance=</code> keyword makes the form <strong>edit</strong> that assignment instead of creating a new one.</td></tr>
+                    <tr><td><code>form.save()</code></td><td>With an instance attached, <code>save()</code> updates the existing row (same method as &ldquo;add&rdquo;, different meaning).</td></tr>
+                    <tr><td><code>AssignmentForm(instance=assignment)</code> on GET</td><td>Builds the form pre-filled with that assignment&rsquo;s current values, so the modal shows what it already has.</td></tr>
+                    <tr><td><code>"edit_pk": pk</code></td><td>Extra context flag. The JavaScript in the template reads it to open the modal in &ldquo;Edit&rdquo; mode (section 8.5).</td></tr>
+                    <tr><td><code>assignment.delete()</code></td><td>Removes the row from the database, then the view redirects back to the list.</td></tr>
+                    <tr><td><code>redirect("assignments:assignment_list")</code></td><td>The POST/Redirect/GET pattern from Day 1 &mdash; after saving or deleting, send the browser back to the page.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">The delete view is a <strong>POST</strong> endpoint, never a plain link. Changing data by GET is
+            unsafe (a search engine, browser pre-fetch, or a stray click could delete something). That is why the
+            Delete button is wrapped in its own tiny form.</div>
+
+        <h3>8.4 The template &mdash; Edit and Delete buttons on each card</h3>
+        <p>
+            Inside the <code>{% for assignment in assignments %}</code> loop (from section 6.3), add an actions row
+            at the bottom of each card:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; card actions</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>&lt;div class="card-actions"&gt;
+    {# data-edit-assignment is our hook: clicking it opens the modal in edit mode. #}
+    &lt;a href="#" class="btn btn-secondary" data-edit-assignment
+       data-edit-url="{% url 'assignments:assignment_edit' assignment.pk %}"
+       data-title="{{ assignment.title }}"
+       data-course="{{ assignment.course }}"
+       data-subject_teacher="{{ assignment.subject_teacher }}"
+       data-description="{{ assignment.description }}"
+       data-due-date="{{ assignment.due_date|date:'Y-m-d' }}"&gt;Edit&lt;/a&gt;
+    {# A tiny form so Delete uses POST (a plain link would use GET). #}
+    &lt;form method="post" action="{% url 'assignments:assignment_delete' assignment.pk %}"&gt;
+        {% csrf_token %}
+        &lt;button type="submit" class="btn btn-danger"&gt;Delete&lt;/button&gt;
+    &lt;/form&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>{% url 'assignments:assignment_edit' assignment.pk %}</code></td><td>Reverses the route name into a real path like <code>/3/edit/</code> for this specific assignment.</td></tr>
+                    <tr><td><code>data-title</code>, <code>data-course</code>, ...</td><td>Store the assignment&rsquo;s current values as attributes on the link. JavaScript reads them to pre-fill the form (section 8.5).</td></tr>
+                    <tr><td><code>{{ assignment.due_date|date:'Y-m-d' }}</code></td><td>Prints the date in the exact <code>YYYY-MM-DD</code> shape the date-picker input expects.</td></tr>
+                    <tr><td><code>data-edit-assignment</code></td><td>Just a hook (no built-in meaning) so the JavaScript can find every Edit link.</td></tr>
+                    <tr><td><code>&lt;form method="post" action="{% url ... %}"&gt;</code> + <code>{% csrf_token %}</code></td><td>A whole form for Delete so the request is a safe POST, with the CSRF token Django requires.</td></tr>
+                    <tr><td><code>type="submit"</code></td><td>The Delete button submits its small form straight to <code>assignment_delete</code>; no JavaScript involved.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Add the small CSS block for the actions row (it sits with the other card styles):</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; CSS</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-css"><code>.btn-danger { background: #dc2626; color: #fff; }
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+}
+.card-actions form { margin: 0; }</code></pre>
+        </div>
+
+        <h3>8.5 The template &mdash; switching the modal into Edit mode</h3>
+        <p>
+            The modal from section 6 is reused. Two JavaScript changes make it work for both &ldquo;Add&rdquo; and
+            &ldquo;Edit&rdquo;. First, the code that fills the form when an Edit link is clicked:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; edit-mode script</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-js"><code>// Clicking "Edit" fills the popup with that assignment and opens it in edit mode.
+const editLinks = document.querySelectorAll('[data-edit-assignment]');
+editLinks.forEach((link) =&gt; {
+    link.addEventListener('click', (event) =&gt; {
+        event.preventDefault();
+        resetModal();
+        form.action = link.dataset.editUrl;
+        form.elements['title'].value = link.dataset.title;
+        form.elements['course'].value = link.dataset.course;
+        form.elements['subject_teacher'].value = link.dataset.subject_teacher;
+        form.elements['description'].value = link.dataset.description;
+        form.elements['due_date'].value = link.dataset.dueDate;
+        modalTitle.textContent = 'Edit Assignment';
+        submitButton.textContent = 'Update Assignment';
+        modal.showModal();
+    });
+});</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>link.dataset.editUrl</code></td><td>Reads <code>data-edit-url</code> and stores it as the form&rsquo;s <code>action</code>, so submitting the form POSTs to <code>assignment_edit</code> instead of <code>/</code>.</td></tr>
+                    <tr><td><code>form.elements['title'].value = link.dataset.title</code></td><td>Sets each input&rsquo;s value to the assignment&rsquo;s current data, pre-filling the popup.</td></tr>
+                    <tr><td><code>resetModal()</code></td><td>Clears the form and removes the <code>action</code> first, so switching between Edit and Add never leaves old data behind.</td></tr>
+                    <tr><td><code>modalTitle.textContent</code> / <code>submitButton.textContent</code></td><td>Change the popup title and button to &ldquo;Edit Assignment&rdquo; / &ldquo;Update Assignment&rdquo;.</td></tr>
+                    <tr><td><code>event.preventDefault()</code></td><td>Stops the <code>href="#"</code> link from jumping to the top of the page.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Second, at the end of the script, handle the case where the page was reached by visiting an edit URL
+            directly (GET) or an edit POST failed validation:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignment_list.html &mdash; reopen-on-load script</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-js"><code>// If this page was reached via an edit URL (GET) or an edit form
+// came back with errors, open the popup in edit mode.
+{% if edit_pk %}
+form.action = "{% url 'assignments:assignment_edit' edit_pk %}";
+modalTitle.textContent = 'Edit Assignment';
+submitButton.textContent = 'Update Assignment';
+modal.showModal();
+{% elif form.errors %}
+// If the create form was sent back with validation errors, open
+// the popup again so the student can see what to fix.
+modal.showModal();
+{% endif %}</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>{% if edit_pk %}</code></td><td>The context flag the <code>assignment_edit</code> view sends. When present, the template knows it is an edit page.</td></tr>
+                    <tr><td><code>{% url 'assignments:assignment_edit' edit_pk %}</code></td><td>The form posts to this assignment&rsquo;s edit URL, so a validation failure re-runs <code>assignment_edit</code> (keeping the pre-filled data in <code>{{ form }}</code>).</td></tr>
+                    <tr><td><code>{% elif form.errors %}</code></td><td>Same fallback as section 6.5: an invalid &ldquo;add&rdquo; submit reopens the popup to show the errors.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            The split is now clear: <strong>the server decides which assignment to edit (the <code>pk</code>),
+            and JavaScript only moves data into the form and opens the popup.</strong>
+        </p>
+
+        <h3>8.6 Run and test</h3>
+        <ul class="check-list">
+            <li><span class="step">Restart</span><span>Edit the Python files while <code>runserver</code> is running; it reloads them on the next request. If anything is wrong, <code>python manage.py check</code> reports it.</span></li>
+            <li><span class="step">Edit button</span><span>Click &ldquo;Edit&rdquo; on a card &mdash; the popup opens titled &ldquo;Edit Assignment&rdquo;, already filled with that assignment&rsquo;s data.</span></li>
+            <li><span class="step">Update</span><span>Change a field and click &ldquo;Update Assignment&rdquo; &mdash; the popup closes and the card shows the new value.</span></li>
+            <li><span class="step">Validation</span><span>Clear the required Title field and update &mdash; the popup stays open, still in Edit mode, with &ldquo;This field is required.&rdquo; in red.</span></li>
+            <li><span class="step">Direct URL</span><span>Visit <code>http://127.0.0.1:8000/1/edit/</code> directly &mdash; the page loads with the popup open in Edit mode.</span></li>
+            <li><span class="step">Delete</span><span>Click &ldquo;Delete&rdquo; &mdash; the assignment disappears without confirmation, because the form submits straight to the server.</span></li>
+            <li><span class="step">Stale URL</span><span>Visit <code>/999/delete/</code> (a missing id) &mdash; the view returns a 404 page thanks to <code>get_object_or_404</code>.</span></li>
+            <li><span class="step">Page source (Ctrl+U)</span><span>The <code>{% url ... %}</code> tags are gone; the browser received real paths like <code>href="/3/edit/"</code> and <code>action="/3/delete/"</code>.</span></li>
+        </ul>
+    </section>
+
+    <section id="reference">
+        <h2><span class="sec-num">12</span> Template syntax reference</h2>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Syntax</th><th>Purpose</th><th>Used in this page</th></tr></thead>
+                <tbody>
+                    <tr><td><code>{{ variable }}</code></td><td>Print a value.</td><td><code>{{ assignment.title }}</code>, <code>{{ form.title }}</code></td></tr>
+                    <tr><td><code>{{ variable.field }}</code></td><td>Print a nested value.</td><td><code>{{ assignment.course }}</code></td></tr>
+                    <tr><td><code>{{ value|filter }}</code></td><td>Transform a value.</td><td><code>{{ assignments|length }}</code>, <code>{{ assignment.status|slugify }}</code></td></tr>
+                    <tr><td><code>{% if x %}</code> / <code>{% else %}</code> / <code>{% endif %}</code></td><td>Condition.</td><td>Show list vs. empty state, optional fields.</td></tr>
+                    <tr><td><code>{% for x in list %}</code> / <code>{% endfor %}</code></td><td>Loop.</td><td>One card per assignment.</td></tr>
+                    <tr><td><code>{% csrf_token %}</code></td><td>CSRF security token for POST forms.</td><td>Inside the add form.</td></tr>
+                    <tr><td><code>{# comment #}</code></td><td>Template comment (not sent to browser).</td><td>Notes throughout the file.</td></tr>
+                    <tr><td><code>&lt;!-- comment --&gt;</code></td><td>HTML comment (sent to browser).</td><td>The file header note.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Features you will need for bigger sites (not used by this page yet):</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Feature</th><th>Syntax</th><th>Purpose</th></tr></thead>
+                <tbody>
+                    <tr><td>Template inheritance</td><td><code>{% extends "base.html" %}</code> and <code>{% block content %}</code></td><td>Share one layout (header, footer, nav) across many pages.</td></tr>
+                    <tr><td>URL reversing</td><td><code>{% url "assignments:assignment_list" %}</code></td><td>Write links by URL name instead of hard-coding paths.</td></tr>
+                    <tr><td><code>forloop.counter</code></td><td><code>{{ forloop.counter }}</code></td><td>The current loop number (1-based).</td></tr>
+                    <tr><td><code>{% include %}</code></td><td><code>{% include "partial.html" %}</code></td><td>Reuse a snippet of markup in several pages.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="troubleshooting">
+        <h2><span class="sec-num">13</span> Troubleshooting</h2>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Problem</th><th>Likely cause and fix</th></tr></thead>
+                <tbody>
+                    <tr><td><code>TemplateDoesNotExist at /</code></td><td>Django could not find the file. Check the exact folder names <code>assignments/templates/assignments/assignment_list.html</code> and that the view passes <code>"assignments/assignment_list.html"</code>.</td></tr>
+                    <tr><td>The page shows raw <code>{{ assignment.title }}</code> text</td><td>The file is not being processed as a template (or the browser cached an old version). It must live under an app's <code>templates/</code> folder with <code>APP_DIRS: True</code>. Hard-refresh with Ctrl+F5.</td></tr>
+                    <tr><td><code>403 Forbidden</code> when submitting the form</td><td>The <code>{% csrf_token %}</code> tag is missing from the form. Add it inside the <code>&lt;form&gt;</code>.</td></tr>
+                    <tr><td>Validation errors never appear</td><td>The template must render <code>{{ form.&lt;field&gt;.errors }}</code> for each field. <code>{{ form.as_p }}</code> shows errors automatically; hand-written fields do not.</td></tr>
+                    <tr><td>The popup does not open after a failed submit</td><td>The script at the bottom needs <code>{% if form.errors %} modal.showModal(); {% endif %}</code>.</td></tr>
+                    <tr><td>The badge has no color</td><td>The status text must match the CSS class names: <code>slugify</code> of <code>"In Progress"</code> is <code>in-progress</code>, so the class must be <code>badge--in-progress</code>.</td></tr>
+                    <tr><td>The due date is a plain text box, not a picker</td><td><code>forms.py</code> must set the widget: <code>"due_date": forms.DateInput(attrs={"type": "date"})</code>.</td></tr>
+                    <tr><td>I changed the template but nothing changed</td><td>Save the file and refresh. <code>runserver</code> picks up template edits on the next request.</td></tr>
+                    <tr><td><code>Page not found (404)</code> for <code>/1/edit/</code></td><td>The route is missing. Check <code>assignments/web_urls.py</code> has <code>path("&lt;int:pk&gt;/edit/", ...)</code> and that <code>config/urls.py</code> still has <code>path("", include("assignments.web_urls"))</code>.</td></tr>
+                    <tr><td>Clicking &ldquo;Edit&rdquo; does nothing</td><td>The JavaScript relies on the <code>data-edit-assignment</code> hook and the <code>data-*</code> attributes being inside the <code>{% for %}</code> loop, one set per card. Check the script runs after the links exist (place it before <code>&lt;/body&gt;</code>).</td></tr>
+                    <tr><td>Edit shows empty fields</td><td>Each <code>data-*</code> attribute must match a JavaScript read. <code>data-due-date</code> is read as <code>link.dataset.dueDate</code>, <code>data-subject_teacher</code> as <code>link.dataset.subject_teacher</code>, etc.</td></tr>
+                    <tr><td>The date input is empty in Edit mode</td><td>The value must be <code>YYYY-MM-DD</code>. Use <code>{{ assignment.due_date|date:'Y-m-d' }}</code>, not plain <code>{{ assignment.due_date }}</code>, which prints the same but relies on the default format.</td></tr>
+                    <tr><td>Delete redirects to a blank page or a 403</td><td>The Delete form must include <code>{% csrf_token %}</code> and <code>action="{% url 'assignments:assignment_delete' assignment.pk %}"</code>.</td></tr>
+                    <tr><td>After editing, the list still shows the old title</td><td>The POST must go to <code>assignment_edit</code>. The JavaScript sets <code>form.action</code> from <code>data-edit-url</code> &mdash; if that attribute is missing, the form posts to <code>/</code> and creates a new row instead.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="commands">
+        <h2><span class="sec-num">14</span> Command reference</h2>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python manage.py runserver</code></td><td>Start the server and view the page at <code>http://127.0.0.1:8000/</code>.</td></tr>
+                    <tr><td><code>python manage.py check</code></td><td>Verify the project has no configuration problems.</td></tr>
+                    <tr><td><code>python manage.py makemigrations</code> + <code>python manage.py migrate</code></td><td>Apply model changes (only needed if you changed the model today).</td></tr>
+                    <tr><td>Ctrl+F5</td><td>Hard refresh the browser to clear the cached page.</td></tr>
+                    <tr><td>Ctrl+U in the browser</td><td>View the final rendered HTML that Django sent.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="exercises">
+        <h2><span class="sec-num">15</span> Suggested exercises</h2>
+        <ol>
+            <li>Change the primary button color in the CSS and refresh to see the result.</li>
+            <li>Add a CSS rule that shows a subtle shadow on assignment cards (<code>box-shadow</code>).</li>
+            <li>Add a new field, for example a &ldquo;priority&rdquo; field: add it to the model, run <code>makemigrations</code> and <code>migrate</code>, add it to <code>AssignmentForm</code>, then display it in the template card.</li>
+            <li>Move the <code>&lt;style&gt;</code> block into <code>assignments/static/assignments/style.css</code> and load it with <code>{% load static %}</code> and <code>&lt;link rel="stylesheet" href="{% static 'assignments/style.css' %}"&gt;</code>.</li>
+            <li>Try <code>{{ form.as_p }}</code> instead of the hand-written fields to see the difference in layout control.</li>
+            <li>Add a &ldquo;confirm delete&rdquo; popup: intercept the Delete form&rsquo;s <code>submit</code> event in JavaScript and call <code>event.preventDefault()</code> unless the student confirms, so an accidental click does not delete.</li>
+            <li>Add a &ldquo;Mark Complete&rdquo; button on each card that POSTs to a new <code>/&lt;int:pk&gt;/complete/</code> route &mdash; copy the <code>assignment_delete</code> pattern, but instead of deleting, set <code>status = "Completed"</code> and save.</li>
+        </ol>
+    </section>
+
+    <footer>
+        Day 2 Notes &mdash; Implementing the Assignment Page Design with Django Templates and HTML.
+        Companion to the Day 1 setup guide. Template saving is handled by the server; JavaScript only opens and closes the popup.
+    </footer>
+
+</main>
+</div>
+
+<script>
+    document.querySelectorAll('.codeblock').forEach((block) => {
+        const btn = block.querySelector('.copy-btn');
+        const codeEl = block.querySelector('pre code');
+        if (!btn || !codeEl) return;
+
+        btn.addEventListener('click', async () => {
+            const text = codeEl.textContent;
+            const label = btn.querySelector('.copy-label');
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            btn.classList.add('copied');
+            label.textContent = 'Copied!';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                label.textContent = 'Copy';
+            }, 1500);
+        });
+    });
+
+    const tocLinks = document.querySelectorAll('#toc a');
+    const sections = [...tocLinks].map((a) => document.querySelector(a.getAttribute('href')));
+
+    function setActive() {
+        let current = sections[0];
+        for (const sec of sections) {
+            if (window.scrollY >= sec.offsetTop - 90) current = sec;
+        }
+        tocLinks.forEach((a) => a.classList.remove('active'));
+        const link = document.querySelector('#toc a[href="#' + current.id + '"]');
+        if (link) link.classList.add('active');
+    }
+    window.addEventListener('scroll', setActive);
+    setActive();
+</script>
+
+</body>
+</html>

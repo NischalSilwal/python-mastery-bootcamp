@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 Notes &mdash; Django Setup and GET/POST Guide</title>
+<style>
+    :root {
+        --accent: #4f46e5;
+        --accent-dark: #4338ca;
+        --bg: #f4f6f8;
+        --panel: #ffffff;
+        --border: #e2e8f0;
+        --text: #1e293b;
+        --muted: #64748b;
+        --code-bg: #0f172a;
+        --code-text: #e2e8f0;
+        --code-accent: #a5b4fc;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: #111827;
+        color: #fff;
+        padding: 0.8rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .topbar .badge-dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: var(--accent);
+        flex: none;
+    }
+    .topbar .title { font-weight: 700; font-size: 1rem; }
+    .topbar .subtitle { color: #94a3b8; font-size: 0.85rem; }
+
+    .layout { display: flex; align-items: flex-start; max-width: 1200px; margin: 0 auto; }
+
+    aside {
+        width: 250px;
+        flex: none;
+        position: sticky;
+        top: 64px;
+        height: calc(100vh - 64px);
+        overflow-y: auto;
+        padding: 1.5rem 1rem;
+    }
+    aside h3 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin: 0 0 0.6rem;
+        padding-left: 0.6rem;
+    }
+    aside ol { list-style: none; margin: 0; padding: 0; }
+    aside a {
+        display: block;
+        padding: 0.35rem 0.6rem;
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 0.9rem;
+    }
+    aside a:hover { background: #e9ecf1; color: var(--text); text-decoration: none; }
+    aside a.active { background: var(--accent); color: #fff; }
+
+    main {
+        flex: 1;
+        min-width: 0;
+        max-width: 860px;
+        padding: 2rem 2rem 4rem;
+    }
+
+    section { scroll-margin-top: 80px; }
+    section + section { margin-top: 2.5rem; }
+    h1 { font-size: 1.9rem; margin: 0 0 0.4rem; }
+    h2 {
+        font-size: 1.35rem;
+        margin: 0 0 0.9rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    h2 .sec-num {
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.8rem;
+        border-radius: 6px;
+        padding: 0.15rem 0.5rem;
+        flex: none;
+    }
+    h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+    p { margin: 0.6rem 0; }
+    .lead { color: var(--muted); }
+    ul, ol { margin: 0.6rem 0; padding-left: 1.4rem; }
+    li { margin: 0.25rem 0; }
+    strong { color: #111827; }
+    code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+        font-size: 0.85em;
+        background: #e9ecf1;
+        border-radius: 4px;
+        padding: 0.1em 0.35em;
+    }
+    .note {
+        background: #eef2ff;
+        border-left: 4px solid var(--accent);
+        border-radius: 0 8px 8px 0;
+        padding: 0.7rem 1rem;
+        margin: 1rem 0;
+        font-size: 0.92rem;
+    }
+    .warning {
+        background: #fffbeb;
+        border-left: 4px solid #d97706;
+        border-radius: 0 8px 8px 0;
+        padding: 0.7rem 1rem;
+        margin: 1rem 0;
+        font-size: 0.92rem;
+    }
+
+    /* ---- tables ---- */
+    .tbl-wrap { overflow-x: auto; margin: 0.9rem 0; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 0.9rem;
+    }
+    th {
+        background: #f1f5f9;
+        text-align: left;
+        padding: 0.55rem 0.8rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+    }
+    td {
+        padding: 0.55rem 0.8rem;
+        border-top: 1px solid var(--border);
+        vertical-align: top;
+        word-break: break-word;
+    }
+    tr:first-child td { border-top: none; }
+    table code { background: #eef2ff; }
+
+    /* ---- code blocks with copy button ---- */
+    .codeblock {
+        margin: 1rem 0;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid #1e293b;
+        background: var(--code-bg);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .codeblock-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.8rem;
+        background: #1e293b;
+        border-bottom: 1px solid #334155;
+    }
+    .filepath {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.78rem;
+        color: var(--code-accent);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .copy-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        border: 1px solid #475569;
+        background: #334155;
+        color: #e2e8f0;
+        font-size: 0.78rem;
+        font-family: inherit;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 0.28rem 0.6rem;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+    }
+    .copy-btn:hover { background: #475569; }
+    .copy-btn.copied { background: #166534; border-color: #22c55e; color: #fff; }
+    .copy-btn svg { display: block; }
+    .copy-btn .icon-check { display: none; }
+    .copy-btn.copied .icon-check { display: block; }
+    .copy-btn.copied .icon-copy { display: none; }
+    pre {
+        margin: 0;
+        padding: 1rem 1.1rem;
+        overflow-x: auto;
+        font-size: 0.85rem;
+        line-height: 1.55;
+        font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    pre code {
+        background: none;
+        padding: 0;
+        border-radius: 0;
+        color: var(--code-text);
+        font-size: inherit;
+        white-space: pre;
+    }
+    pre.lang-py code { color: #cbd5e1; }
+    pre.lang-bash code { color: #86efac; }
+    pre.lang-json code { color: #fbbf24; }
+
+    .tree {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.85rem;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.9rem 1.1rem;
+        margin: 0.9rem 0;
+        white-space: pre;
+        overflow-x: auto;
+        color: #334155;
+    }
+    .tree .highlight { color: var(--accent); font-weight: 700; }
+
+    .check-list { list-style: none; padding: 0; }
+    .check-list li {
+        padding: 0.55rem 0.8rem;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        gap: 0.6rem;
+        align-items: baseline;
+    }
+    .check-list li .step { color: var(--accent); font-weight: 700; flex: none; }
+
+    footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 900px) {
+        aside { display: none; }
+        main { padding: 1.2rem; }
+        .topbar .subtitle { display: none; }
+    }
+
+    @media (max-width: 600px) {
+        .topbar { padding: 0.6rem 0.9rem; gap: 0.5rem; }
+        .topbar .title { font-size: 0.95rem; }
+        main { padding: 1rem 0.9rem 3rem; }
+        section { scroll-margin-top: 70px; }
+        section + section { margin-top: 2rem; }
+        h1 { font-size: 1.45rem; }
+        h2 { font-size: 1.15rem; flex-wrap: wrap; }
+        h2 .sec-num { font-size: 0.72rem; }
+        h3 { font-size: 0.98rem; }
+        code { font-size: 0.8em; }
+        .codeblock { margin: 0.8rem 0; border-radius: 8px; }
+        .codeblock-head { padding: 0.4rem 0.6rem; }
+        .filepath { font-size: 0.72rem; }
+        .copy-btn { padding: 0.35rem 0.55rem; font-size: 0.75rem; }
+        pre { padding: 0.8rem 0.85rem; font-size: 0.76rem; line-height: 1.5; }
+        .tbl-wrap { margin: 0.7rem 0; }
+        table { font-size: 0.8rem; }
+        th, td { padding: 0.45rem 0.6rem; }
+        th { font-size: 0.72rem; }
+        .note, .warning { padding: 0.6rem 0.8rem; font-size: 0.88rem; }
+        footer { margin-top: 2rem; font-size: 0.8rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <span class="badge-dot"></span>
+    <span class="title">Day 1 Notes</span>
+    <span class="subtitle">Django Setup and GET/POST Guide</span>
+</div>
+
+<div class="layout">
+
+<aside>
+    <h3>Contents</h3>
+    <ol id="toc">
+        <li><a href="#overview">The big picture</a></li>
+        <li><a href="#prereqs">Prerequisites</a></li>
+        <li><a href="#venv">Virtual environment</a></li>
+        <li><a href="#install">Install packages</a></li>
+        <li><a href="#create">Create project &amp; app</a></li>
+        <li><a href="#settings">Register the app</a></li>
+        <li><a href="#model">The model</a></li>
+        <li><a href="#migrations">Migrations</a></li>
+        <li><a href="#serializer">The serializer</a></li>
+        <li><a href="#views">The views</a></li>
+        <li><a href="#urls">The URLs</a></li>
+        <li><a href="#run">Run the server</a></li>
+        <li><a href="#getpost">GET &amp; POST in detail</a></li>
+        <li><a href="#commands">Command reference</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#exercises">Exercises</a></li>
+    </ol>
+</aside>
+
+<main>
+
+    <section id="overview">
+        <h2><span class="sec-num">1</span> The big picture: what is in this project</h2>
+        <p class="lead">
+            Day 1 covers the backend: virtual environment, project and app setup, the model, serializer, views,
+            and URLs. Continue with the <strong>Day 2</strong> notes to build the web page design with Django
+            templates and HTML.
+        </p>
+        <p>Django projects have two levels:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Term</th><th>What it is</th><th>In this project</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Project</strong></td><td>The whole website: settings, main URL routing, server config. It does not contain features itself.</td><td><code>config/</code></td></tr>
+                    <tr><td><strong>App</strong></td><td>A self-contained feature module (models, views, URLs). A project can have many apps.</td><td><code>assignments/</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Folder layout from the root:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">project layout</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>python-mastery-bootcamp/
+|-- manage.py                  # Django's command-line tool (runserver, migrate, ...)
+|-- requirements.txt           # list of packages to install
+|-- config/                    # the PROJECT
+|   |-- settings.py            # all project settings (apps, database, timezone, ...)
+|   |-- urls.py                # entry point for all URL routing
+|   |-- asgi.py / wsgi.py      # server entry points (used in production)
+|   `-- __init__.py            # tells Python "config is a package"
+`-- assignments/               # the APP
+    |-- models.py              # database tables written as Python classes
+    |-- serializers.py         # converts model data to and from JSON
+    |-- views.py               # the logic that answers requests
+    |-- urls.py                # URL routes for the JSON API
+    |-- web_urls.py            # URL routes for the HTML web page
+    |-- forms.py               # the "add assignment" form
+    |-- admin.py               # how the model appears in the admin site
+    |-- apps.py                # app configuration
+    |-- migrations/            # database change history (auto-generated)
+    `-- templates/             # HTML files</code></pre>
+        </div>
+        <p>This project exposes three things:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>URL</th><th>What it is</th></tr></thead>
+                <tbody>
+                    <tr><td><code>/</code></td><td>A simple HTML page with a form to add assignments and a list of existing ones.</td></tr>
+                    <tr><td><code>/api/assignments/</code></td><td>A JSON API (Django REST Framework) that lists and creates assignments.</td></tr>
+                    <tr><td><code>/api/docs/</code></td><td>An interactive Swagger documentation page for the API.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="prereqs">
+        <h2><span class="sec-num">2</span> Prerequisites</h2>
+        <p>
+            You need Python installed. This project runs on <strong>Python 3.14</strong>, and Django 6.1 requires
+            <strong>Python 3.12 or newer</strong>. Check your version in the terminal:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python --version</code></pre>
+        </div>
+        <p>
+            If the command is not found, install Python from <a href="https://www.python.org/">python.org</a> and tick
+            the &ldquo;Add Python to PATH&rdquo; option during installation. On some Windows setups the command is
+            <code>py</code> instead of <code>python</code>:
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>py --version</code></pre>
+        </div>
+    </section>
+
+    <section id="venv">
+        <h2><span class="sec-num">3</span> Step 1: Create and activate the virtual environment</h2>
+        <p>
+            When you install packages with pip they go into your global Python installation, and different projects
+            can need conflicting versions. A <strong>virtual environment</strong> (venv) is an isolated folder holding
+            its own copy of Python and its own packages, so each project gets a clean environment.
+        </p>
+
+        <h3>3.1 Create the venv</h3>
+        <p>Open a terminal in the project root folder and run:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python -m venv venv</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python</code></td><td>The Python interpreter.</td></tr>
+                    <tr><td><code>-m venv</code></td><td>&ldquo;Run the <code>venv</code> module&rdquo; (the built-in tool that creates virtual environments).</td></tr>
+                    <tr><td><code>venv</code></td><td>The name of the folder that will be created. It is a convention to call it <code>venv</code>.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>3.2 Activate the venv</h3>
+        <p>Activation tells your terminal: &ldquo;use the Python and packages from this folder, not the global ones.&rdquo; The command depends on your OS and terminal:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>System / terminal</th><th>Command</th></tr></thead>
+                <tbody>
+                    <tr><td>Windows &mdash; Command Prompt (cmd)</td><td><code>venv\Scripts\activate</code></td></tr>
+                    <tr><td>Windows &mdash; PowerShell</td><td><code>venv\Scripts\Activate.ps1</code></td></tr>
+                    <tr><td>Windows &mdash; Git Bash</td><td><code>source venv/Scripts/activate</code></td></tr>
+                    <tr><td>macOS / Linux &mdash; bash or zsh</td><td><code>source venv/bin/activate</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>After activating, the terminal prompt usually shows <code>(venv)</code> at the start:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal prompt</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>(venv) C:\path\to\python-mastery-bootcamp&gt;</code></pre>
+        </div>
+        <p>That <code>(venv)</code> marker means the environment is active. All <code>python</code> and <code>pip</code> commands from now on use the venv.</p>
+
+        <h3>3.3 Verify the venv is active</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>where python</code></pre>
+        </div>
+        <p>On macOS/Linux use <code>which python</code> instead. The path should point inside your <code>venv</code> folder.</p>
+
+        <h3>3.4 Leave the venv</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>deactivate</code></pre>
+        </div>
+        <p>
+            You only need to activate the venv once per terminal session. If you close the terminal and come back
+            later, activate it again before running any commands.
+        </p>
+    </section>
+
+    <section id="install">
+        <h2><span class="sec-num">4</span> Step 2: Install the packages</h2>
+        <p>The file <code>requirements.txt</code> lists every package this project needs:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">requirements.txt</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>asgiref==3.12.1
+Django==6.1
+djangorestframework==3.18.0
+sqlparse==0.5.5
+tzdata==2026.3
+drf-spectacular==0.30.0</code></pre>
+        </div>
+        <p>Install them all with one command:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>pip install -r requirements.txt</code></pre>
+        </div>
+        <p>What each package does:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Package</th><th>Purpose</th></tr></thead>
+                <tbody>
+                    <tr><td><code>Django==6.1</code></td><td>The web framework itself. Everything you write runs on top of it.</td></tr>
+                    <tr><td><code>djangorestframework==3.18.0</code></td><td>DRF: Django REST Framework. Adds tools for building JSON APIs (serializers, viewsets, status codes).</td></tr>
+                    <tr><td><code>drf-spectacular==0.30.0</code></td><td>Generates the OpenAPI schema and the Swagger documentation page at <code>/api/docs/</code>.</td></tr>
+                    <tr><td><code>asgiref==3.12.1</code></td><td>Asynchronous Server Gateway Interface, a technical dependency Django needs. You never use it directly.</td></tr>
+                    <tr><td><code>sqlparse==0.5.5</code></td><td>Used by Django to pretty-print SQL during migrations. You never use it directly.</td></tr>
+                    <tr><td><code>tzdata==2026.3</code></td><td>Time zone data. Needed on Windows to work correctly with time zones.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="warning"><strong>Note:</strong> <code>drf-spectacular</code> is used by this project (in
+            <code>config/urls.py</code> and <code>config/settings.py</code>) but was missing from
+            <code>requirements.txt</code>. It has been added so a fresh install matches the code. If you ever delete
+            your venv and reinstall, this package must be present or the server will not start.</div>
+
+        <h3>How <code>requirements.txt</code> is created</h3>
+        <p>Save the exact list of installed packages after installing new ones:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>pip freeze &gt; requirements.txt</code></pre>
+        </div>
+        <p><code>pip freeze</code> lists every installed package with its exact version; <code>&gt;</code> writes that output into the file.</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal &mdash; install one package</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>pip install djangorestframework</code></pre>
+        </div>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal &mdash; remove a package</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>pip uninstall djangorestframework</code></pre>
+        </div>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal &mdash; see what is installed</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>pip list</code></pre>
+        </div>
+    </section>
+
+    <section id="create">
+        <h2><span class="sec-num">5</span> Step 3: Create the project and the app</h2>
+        <p>If you are starting from scratch (not from this repository), these are the two commands that created <code>config/</code> and <code>assignments/</code>.</p>
+
+        <h3>5.1 Create the project</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>django-admin startproject config .</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>django-admin</code></td><td>The command-line tool that ships with Django.</td></tr>
+                    <tr><td><code>startproject</code></td><td>Creates a new project.</td></tr>
+                    <tr><td><code>config</code></td><td>The name of the project. It becomes the <code>config/</code> folder.</td></tr>
+                    <tr><td><code>.</code></td><td>The dot means &ldquo;create it in the current folder&rdquo;, so <code>config/</code> appears directly here instead of inside another nested folder.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>This creates <code>config/</code> with <code>settings.py</code>, <code>urls.py</code>, <code>asgi.py</code>, and <code>wsgi.py</code>. It also creates <code>manage.py</code> at the root.</p>
+
+        <h3>5.2 Create the app</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python manage.py startapp assignments</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python manage.py</code></td><td>The project's own command-line tool (a wrapper around <code>django-admin</code> that knows about this project).</td></tr>
+                    <tr><td><code>startapp</code></td><td>Creates a new app.</td></tr>
+                    <tr><td><code>assignments</code></td><td>The name of the app. It becomes the <code>assignments/</code> folder.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>This creates the <code>assignments/</code> folder with <code>models.py</code>, <code>views.py</code>, <code>admin.py</code>, <code>apps.py</code>, <code>migrations/</code>, and a <code>tests.py</code> file (removed in this project; it is not needed for the rest of the guide).</p>
+    </section>
+
+    <section id="settings">
+        <h2><span class="sec-num">6</span> Step 4: Register the app in <code>settings.py</code></h2>
+        <p>
+            Django only knows about apps listed in <code>INSTALLED_APPS</code> inside <code>config/settings.py</code>.
+            If an app is not listed there, Django will not load its models, migrations, or admin configuration.
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">config/settings.py &mdash; INSTALLED_APPS</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+
+     # Third-party app
+    "rest_framework",
+    "drf_spectacular",
+    # Local app
+    "assignments",
+
+]</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Entry</th><th>Explanation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>'django.contrib.admin'</code></td><td>Built-in Django apps that ship with the framework.</td></tr>
+                    <tr><td><code>'django.contrib.auth'</code></td><td>User accounts and permissions (needed for the admin site).</td></tr>
+                    <tr><td><code>'django.contrib.contenttypes'</code></td><td>A framework that lets models link to each other generically.</td></tr>
+                    <tr><td><code>'django.contrib.sessions'</code></td><td>Server-side session storage.</td></tr>
+                    <tr><td><code>'django.contrib.messages'</code></td><td>One-time flash messages (used by the admin).</td></tr>
+                    <tr><td><code>'django.contrib.staticfiles'</code></td><td>Serves CSS, JavaScript, and images.</td></tr>
+                    <tr><td><code>"rest_framework"</code></td><td>Third-party app: Django REST Framework. Must be listed so its own URLs, settings, and renderers work.</td></tr>
+                    <tr><td><code>"drf_spectacular"</code></td><td>Third-party app: schema/Swagger generation.</td></tr>
+                    <tr><td><code>"assignments"</code></td><td>Your own app. This line tells Django &ldquo;load the assignments app&rdquo;.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Two more blocks in the same file configure the third-party apps:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">config/settings.py &mdash; REST_FRAMEWORK</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}</code></pre>
+        </div>
+        <p>Tells DRF to use drf-spectacular's schema generator, so the API docs page can be built automatically from your serializers and views.</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">config/settings.py &mdash; SPECTACULAR_SETTINGS</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>SPECTACULAR_SETTINGS = {
+    "TITLE": "Your Project API",
+    "DESCRIPTION": "Detailed description of your endpoints",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}</code></pre>
+        </div>
+        <p>Title, description, and version shown on the Swagger documentation page.</p>
+        <p>Other settings worth knowing about:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>SECRET_KEY</code></td><td>Used for security (hashing sessions, passwords). Keep it secret in production.</td></tr>
+                    <tr><td><code>DEBUG = True</code></td><td>Shows detailed error pages while developing. Must be <code>False</code> in production.</td></tr>
+                    <tr><td><code>ALLOWED_HOSTS</code></td><td>Which domain names may serve the site. Empty means localhost only.</td></tr>
+                    <tr><td><code>DATABASES</code></td><td>The database connection. Here it is SQLite, a simple file-based database (no extra installation needed).</td></tr>
+                    <tr><td><code>ROOT_URLCONF = 'config.urls'</code></td><td>Tells Django where the main URL configuration lives.</td></tr>
+                    <tr><td><code>TIME_ZONE</code> and <code>LANGUAGE_CODE</code></td><td>Site language and time zone.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="model">
+        <h2><span class="sec-num">7</span> Step 5: The model (<code>assignments/models.py</code>)</h2>
+        <p>
+            A <strong>model</strong> is a Python class that describes a database table. Each attribute becomes a
+            column, and each row is one instance of the class. You never write SQL by hand; Django generates it for you.
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/models.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>from django.db import models
+from django.utils import timezone
+
+
+class Assignment(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "Pending", "Pending"
+        IN_PROGRESS = "In Progress", "In Progress"
+        COMPLETED = "Completed", "Completed"
+
+    title = models.CharField(max_length=200)
+    course = models.CharField(max_length=100, blank=True)
+    subject_teacher = models.CharField(max_length=100, blank=True)
+    description = models.TextField(blank=True)
+    due_date = models.DateField()
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name_plural = "assignments"
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def is_overdue(self):
+        """True when the due date passed and the work is not finished."""
+        return (
+            self.due_date &lt; timezone.localdate()
+            and self.status != self.Status.COMPLETED
+        )</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Explanation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>class Assignment(models.Model):</code></td><td>Inheriting from <code>models.Model</code> gives the class database powers (save, delete, query).</td></tr>
+                    <tr><td><code>class Status(models.TextChoices):</code></td><td>Defines the allowed values for the status field. <code>TextChoices</code> means the values are stored as text.</td></tr>
+                    <tr><td><code>PENDING = "Pending", "Pending"</code></td><td>One choice: the first string is the stored value, the second is the human label.</td></tr>
+                    <tr><td><code>title = models.CharField(max_length=200)</code></td><td>A text column, required (no <code>blank=True</code>). <code>CharField</code> is for short text.</td></tr>
+                    <tr><td><code>course = models.CharField(..., blank=True)</code></td><td>Optional text &mdash; <code>blank=True</code> means it may be left empty.</td></tr>
+                    <tr><td><code>subject_teacher = models.CharField(..., blank=True)</code></td><td>Same as above: optional text.</td></tr>
+                    <tr><td><code>description = models.TextField(blank=True)</code></td><td><code>TextField</code> is for long text (no length limit). Optional.</td></tr>
+                    <tr><td><code>due_date = models.DateField()</code></td><td>A date column (year, month, day). Required.</td></tr>
+                    <tr><td><code>choices=Status.choices</code></td><td>Tells Django which values are allowed. Invalid values are rejected.</td></tr>
+                    <tr><td><code>default=Status.PENDING</code></td><td>When no status is given, it is stored as <code>"Pending"</code>.</td></tr>
+                    <tr><td><code>created_at = models.DateTimeField(auto_now_add=True)</code></td><td>Set automatically on creation and never changes again.</td></tr>
+                    <tr><td><code>updated_at = models.DateTimeField(auto_now=True)</code></td><td>Updated automatically every time the row is saved.</td></tr>
+                    <tr><td><code>ordering = ["-created_at"]</code></td><td>Default query ordering &mdash; the minus sign means newest first.</td></tr>
+                    <tr><td><code>verbose_name_plural = "assignments"</code></td><td>The plural label used in the admin site.</td></tr>
+                    <tr><td><code>def __str__(self):</code></td><td>The human-readable text for one row, used in the admin and error messages.</td></tr>
+                    <tr><td><code>@property</code></td><td>Makes <code>is_overdue</code> usable like an attribute (<code>assignment.is_overdue</code>) even though it is computed, not stored.</td></tr>
+                    <tr><td><code>self.due_date &lt; timezone.localdate()</code></td><td>True when the due date is before today (local date).</td></tr>
+                    <tr><td><code>and self.status != self.Status.COMPLETED</code></td><td>And the assignment is not marked Completed.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="migrations">
+        <h2><span class="sec-num">8</span> Step 6: Create the database (migrations)</h2>
+        <p>Django does not change the database automatically when you edit a model. You run two commands:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python manage.py makemigrations
+python manage.py migrate</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>makemigrations</code></td><td>Reads your models, compares them with the database history, and writes a migration file (Python) describing the changes. It does not touch the database yet.</td></tr>
+                    <tr><td><code>migrate</code></td><td>Reads the migration files and applies them to the actual database, creating/altering tables.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            The generated file lives in <code>assignments/migrations/</code> (e.g. <code>0001_initial.py</code>).
+            Do not edit these files by hand; they are history.
+        </p>
+        <p>Useful related commands:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python manage.py showmigrations        # list all migrations and whether they are applied
+python manage.py sqlmigrate assignments 0001   # preview the SQL of a migration</code></pre>
+        </div>
+        <p>After migrating, the SQLite database file <code>db.sqlite3</code> appears in the project root (it is listed in <code>.gitignore</code>, so it is not committed).</p>
+    </section>
+
+    <section id="serializer">
+        <h2><span class="sec-num">9</span> Step 7: The serializer (<code>assignments/serializers.py</code>)</h2>
+        <p>A <strong>serializer</strong> converts between two worlds:</p>
+        <ul>
+            <li>Python objects (instances of <code>Assignment</code>) &rarr; JSON text (what the API returns).</li>
+            <li>JSON text (what the client sends) &rarr; validated Python objects (ready to save to the database).</li>
+        </ul>
+        <p><code>ModelSerializer</code> is a shortcut: you tell it which model and which fields, and it builds validation, <code>create</code>, and <code>update</code> logic for you.</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/serializers.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>from rest_framework import serializers
+from .models import Assignment
+
+
+class AssignmentSerializer(serializers.ModelSerializer):
+    status = serializers.ChoiceField(choices=Assignment.Status.choices)
+
+    class Meta:
+        model = Assignment
+        fields = [
+            "id",
+            "title",
+            "course",
+            "subject_teacher",
+            "description",
+            "due_date",
+            "status",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Explanation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>class AssignmentSerializer(serializers.ModelSerializer):</code></td><td><code>ModelSerializer</code> generates fields automatically from the model.</td></tr>
+                    <tr><td><code>status = serializers.ChoiceField(...)</code></td><td>Re-declares <code>status</code> explicitly so the API only accepts one of the three allowed values and returns the readable label. Without this line, DRF would use a plain <code>CharField</code>.</td></tr>
+                    <tr><td><code>model = Assignment</code></td><td>Tells DRF which model to read the fields from.</td></tr>
+                    <tr><td><code>fields = [...]</code></td><td>The list of fields exposed by the API, in order. Only these appear in JSON.</td></tr>
+                    <tr><td><code>read_only_fields = [...]</code></td><td>Fields the client may read but never send. <code>id</code> is assigned by the database; <code>created_at</code>/<code>updated_at</code> are set automatically by the model.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Because <code>created_at</code> and <code>updated_at</code> are read-only, a POST request does not need to include them; Django fills them in automatically.</p>
+    </section>
+
+    <section id="views">
+        <h2><span class="sec-num">10</span> Step 8: The views (<code>assignments/views.py</code>)</h2>
+        <p>A <strong>view</strong> is the logic that receives a request and returns a response. This project has two kinds:</p>
+        <ol>
+            <li>A plain <strong>function-based view</strong> that serves the HTML page (handles GET and POST on <code>/</code>).</li>
+            <li>A <strong>ViewSet</strong> (class-based, from DRF) that serves the JSON API (handles GET and POST on <code>/api/assignments/</code>).</li>
+        </ol>
+
+        <h3>10.1 The HTML page view (GET and POST on <code>/</code>)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/views.py &mdash; assignment_list</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>def assignment_list(request):
+    if request.method == "POST":
+        form = AssignmentForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect("assignments:assignment_list")
+    else:
+        form = AssignmentForm()
+
+    assignments = Assignment.objects.all()
+    return render(
+        request,
+        "assignments/assignment_list.html",
+        {
+            "form": form,
+            "assignments": assignments,
+        },
+    )</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Explanation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>def assignment_list(request):</code></td><td>A view is a function that takes the request and returns a response.</td></tr>
+                    <tr><td><code>if request.method == "POST":</code></td><td>If a browser submitted the form the method is POST; otherwise (typing the URL, clicking a link, refreshing) it is GET.</td></tr>
+                    <tr><td><code>form = AssignmentForm(request.POST)</code></td><td>Builds a form and pours the submitted data into it.</td></tr>
+                    <tr><td><code>if form.is_valid():</code></td><td>Validates every field (required fields, date format, max lengths).</td></tr>
+                    <tr><td><code>form.save()</code></td><td>Inserts a new row into the database.</td></tr>
+                    <tr><td><code>return redirect("assignments:assignment_list")</code></td><td>The POST/Redirect/GET pattern: after saving, send the browser back to the same page with a GET. This prevents a refresh from saving the same assignment twice. The string is the URL name (namespace <code>assignments</code>, view <code>assignment_list</code>).</td></tr>
+                    <tr><td><code>form = AssignmentForm()</code></td><td>Runs for GET: creates a fresh, empty form.</td></tr>
+                    <tr><td><code>assignments = Assignment.objects.all()</code></td><td>Queries the database for every assignment. <code>objects</code> is the model manager; <code>all()</code> returns all rows.</td></tr>
+                    <tr><td><code>return render(request, "assignments/assignment_list.html", {...})</code></td><td>Fills the template with the <code>form</code> and <code>assignments</code> data and sends the finished HTML page back to the browser.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>10.2 The API view (GET and POST on <code>/api/assignments/</code>)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/views.py &mdash; AssignmentViewSet</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>class AssignmentViewSet(viewsets.GenericViewSet):
+    queryset = Assignment.objects.all()
+    serializer_class = AssignmentSerializer
+
+    def list(self, request):
+        assignments = Assignment.objects.all()
+        serializer = AssignmentSerializer(assignments, many=True)
+        return Response(serializer.data)
+
+    def create(self, request):
+        serializer = AssignmentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Explanation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>class AssignmentViewSet(viewsets.GenericViewSet):</code></td><td>A ViewSet groups related API actions in one class. <code>GenericViewSet</code> is the lightweight base; it does not add default actions, so each one is written explicitly here.</td></tr>
+                    <tr><td><code>queryset = Assignment.objects.all()</code></td><td>The set of rows the view works with. This attribute is standard on viewsets.</td></tr>
+                    <tr><td><code>serializer_class = AssignmentSerializer</code></td><td>Tells the view which serializer to use for this model.</td></tr>
+                    <tr><td><code>def list(self, request):</code></td><td>Handles <code>GET /api/assignments/</code>. <code>many=True</code> tells DRF the input is a list of objects, so it outputs a JSON array.</td></tr>
+                    <tr><td><code>return Response(serializer.data)</code></td><td>Wraps the converted data in an HTTP response. DRF returns it as JSON with status 200.</td></tr>
+                    <tr><td><code>def create(self, request):</code></td><td>Handles <code>POST /api/assignments/</code>. <code>request.data</code> is the parsed JSON body the client sent.</td></tr>
+                    <tr><td><code>serializer.save()</code></td><td>Creates the new row in the database.</td></tr>
+                    <tr><td><code>status.HTTP_201_CREATED</code></td><td>Returns the created object as JSON with status <strong>201 Created</strong>.</td></tr>
+                    <tr><td><code>status.HTTP_400_BAD_REQUEST</code></td><td>If validation failed, returns the error messages with status <strong>400 Bad Request</strong>.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>HTTP method</th><th>ViewSet method</th><th>What happens</th></tr></thead>
+                <tbody>
+                    <tr><td><code>GET</code></td><td><code>list</code></td><td>Return all assignments as a JSON array.</td></tr>
+                    <tr><td><code>POST</code></td><td><code>create</code></td><td>Create one assignment from the JSON body.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>The <code>assignments/urls.py</code> file connects these HTTP methods to the methods above (full file in section 11.2).</p>
+    </section>
+
+    <section id="urls">
+        <h2><span class="sec-num">11</span> Step 9: The URLs</h2>
+        <p>URLs are the map of the site: each pattern tells Django &ldquo;when the user visits this address, run that view.&rdquo;</p>
+
+        <h3>11.1 <code>config/urls.py</code> (the entry point)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">config/urls.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>from django.contrib import admin
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path("api/assignments/", include("assignments.urls")),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path(
+        "api/docs/",
+        SpectacularSwaggerView.as_view(url_name="schema"),
+        name="swagger-ui",
+    ),
+    path("", include("assignments.web_urls")),
+]</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Explanation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>from django.urls import include, path</code></td><td><code>path</code> defines one route; <code>include</code> pulls in another URL file, keeping routing organized by app.</td></tr>
+                    <tr><td><code>path('admin/', admin.site.urls)</code></td><td>The Django admin site at <code>/admin/</code>.</td></tr>
+                    <tr><td><code>path("api/assignments/", include("assignments.urls"))</code></td><td>Any URL starting with <code>api/assignments/</code> is handled by the app's API URL file. An empty remaining path is the API root itself.</td></tr>
+                    <tr><td><code>path("api/schema/", SpectacularAPIView.as_view(), name="schema")</code></td><td>Serves the raw OpenAPI schema (JSON) of the whole API at <code>/api/schema/</code>.</td></tr>
+                    <tr><td><code>path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui")</code></td><td>Serves the interactive Swagger documentation page at <code>/api/docs/</code>. It reads the schema from the <code>name="schema"</code> route above.</td></tr>
+                    <tr><td><code>path("", include("assignments.web_urls"))</code></td><td>The empty path is the site root. It delegates to the app's HTML page URL file, so <code>/</code> shows the assignment page.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>11.2 <code>assignments/urls.py</code> (the JSON API routes)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/urls.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>from django.urls import path
+
+from .views import AssignmentViewSet
+
+urlpatterns = [
+    path("", AssignmentViewSet.as_view({"get": "list", "post": "create"})),
+]</code></pre>
+        </div>
+        <p>
+            The empty string means &ldquo;the part of the URL that remains after <code>api/assignments/</code>&rdquo;,
+            so <code>GET /api/assignments/</code> matches here. The dictionary maps HTTP methods to the ViewSet methods
+            to run &mdash; this single route handles both GET (list) and POST (create).
+        </p>
+
+        <h3>11.3 <code>assignments/web_urls.py</code> (the HTML page routes)</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">assignments/web_urls.py</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-py"><code>app_name = "assignments"
+
+urlpatterns = [
+    path("", views.assignment_list, name="assignment_list"),
+]</code></pre>
+        </div>
+        <p>
+            <code>app_name = "assignments"</code> namespaces this URL file, so templates and views can refer to its
+            routes by name (e.g. <code>"assignments:assignment_list"</code>). The root of this include (the site root
+            <code>/</code>) runs the <code>assignment_list</code> view; <code>name=</code> lets views redirect to it
+            by name instead of hard-coding the URL.
+        </p>
+
+        <h3>Full request flow</h3>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">request flow</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>Browser:  GET  /                       -&gt; config/urls.py -&gt; include web_urls -&gt; assignment_list -&gt; HTML page
+Browser:  POST /                       -&gt; config/urls.py -&gt; include web_urls -&gt; assignment_list -&gt; save + redirect
+Client:   GET  /api/assignments/       -&gt; config/urls.py -&gt; include urls.py  -&gt; ViewSet.list      -&gt; JSON array
+Client:   POST /api/assignments/       -&gt; config/urls.py -&gt; include urls.py  -&gt; ViewSet.create    -&gt; 201 + JSON
+Browser:  GET  /api/docs/              -&gt; config/urls.py -&gt; Swagger UI page</code></pre>
+        </div>
+    </section>
+
+    <section id="run">
+        <h2><span class="sec-num">12</span> Step 10: Run the server</h2>
+        <p>Make sure the venv is active, then run:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python manage.py runserver</code></pre>
+        </div>
+        <p>Django starts a development server and prints something like:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">server output</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>Starting development server at http://127.0.0.1:8000/</code></pre>
+        </div>
+        <p>Now open these addresses in a browser:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Address</th><th>What you see</th></tr></thead>
+                <tbody>
+                    <tr><td><code>http://127.0.0.1:8000/</code></td><td>The HTML page: add-assignment form plus the assignment list.</td></tr>
+                    <tr><td><code>http://127.0.0.1:8000/api/assignments/</code></td><td>The DRF browsable API page for the list endpoint; it shows the assignments as JSON.</td></tr>
+                    <tr><td><code>http://127.0.0.1:8000/api/docs/</code></td><td>Interactive Swagger documentation for the API.</td></tr>
+                    <tr><td><code>http://127.0.0.1:8000/admin/</code></td><td>The Django admin site (login with a superuser created via <code>createsuperuser</code>).</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>If port 8000 is already in use, choose another:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>python manage.py runserver 8001</code></pre>
+        </div>
+        <p>Press <code>Ctrl + C</code> in the terminal to stop the server.</p>
+    </section>
+
+    <section id="getpost">
+        <h2><span class="sec-num">13</span> GET and POST operations in detail</h2>
+
+        <h3>13.1 What are GET and POST?</h3>
+        <p>HTTP defines methods that describe the purpose of a request:</p>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Method</th><th>Meaning</th><th>Used for</th></tr></thead>
+                <tbody>
+                    <tr><td><code>GET</code></td><td>&ldquo;Give me this resource.&rdquo;</td><td>Reading data, loading a page. Safe: it changes nothing on the server.</td></tr>
+                    <tr><td><code>POST</code></td><td>&ldquo;Here is data; please process and store it.&rdquo;</td><td>Creating a new record (or submitting a form). Changes the server state.</td></tr>
+                    <tr><td><code>PUT</code> / <code>PATCH</code></td><td>&ldquo;Update this record.&rdquo;</td><td>Replacing / partially updating existing data.</td></tr>
+                    <tr><td><code>DELETE</code></td><td>&ldquo;Remove this record.&rdquo;</td><td>Deleting data.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>
+            A <code>GET</code> request can be typed in the browser address bar or clicked as a link. A
+            <code>POST</code> request carries a body (the data being submitted) and is normally sent by a form or an
+            API client such as Postman or curl.
+        </p>
+
+        <h3>13.2 GET and POST on the HTML page (<code>/</code>)</h3>
+        <p>
+            <strong>GET <code>/</code></strong> &mdash; The browser requests the page. The view sees
+            <code>request.method == "GET"</code>, creates an empty <code>AssignmentForm</code>, queries all
+            assignments, renders the template, and returns the HTML page. Nothing is changed on the server.
+        </p>
+        <p>
+            <strong>POST <code>/</code></strong> &mdash; The user fills in the form and clicks submit. The browser
+            sends the form data to the same URL with the POST method. The view builds the form with the submitted
+            data, validates it, saves a new row, and redirects back to the page (GET), where the new assignment
+            appears in the list.
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">flow</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre><code>User fills form -&gt; POST / -&gt; validate -&gt; save to database -&gt; redirect (GET /) -&gt; new item in list</code></pre>
+        </div>
+        <p>If validation fails (for example, <code>due_date</code> is empty), the form is rendered again with error messages, and nothing is saved.</p>
+
+        <h3>13.3 GET on the REST API (<code>/api/assignments/</code>)</h3>
+        <p>A <code>GET</code> to the API returns all assignments as a JSON array with status <strong>200 OK</strong>:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">JSON response &mdash; GET</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-json"><code>[
+  {
+    "id": 1,
+    "title": "Math Homework",
+    "course": "Algebra",
+    "subject_teacher": "Mr. Smith",
+    "description": "Solve problems 1 to 20",
+    "due_date": "2026-09-01",
+    "status": "Pending",
+    "created_at": "2026-08-12T10:00:00Z",
+    "updated_at": "2026-08-12T10:00:00Z"
+  }
+]</code></pre>
+        </div>
+        <p>If there are no assignments yet, the response is an empty array: <code>[]</code>. To see it in a browser, visit <code>http://127.0.0.1:8000/api/assignments/</code>. You can also use curl:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal &mdash; curl GET</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>curl http://127.0.0.1:8000/api/assignments/</code></pre>
+        </div>
+
+        <h3>13.4 POST on the REST API (<code>/api/assignments/</code>)</h3>
+        <p>
+            A <code>POST</code> creates one assignment. You must send a JSON body with the required fields
+            (<code>title</code> and <code>due_date</code>). Optional fields can be omitted (<code>course</code>,
+            <code>subject_teacher</code>, <code>description</code>, <code>status</code>).
+        </p>
+        <p>Example with curl (Windows Git Bash, macOS, or Linux):</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">terminal &mdash; curl POST</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>curl -X POST http://127.0.0.1:8000/api/assignments/ \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Math Homework", "course": "Algebra", "due_date": "2026-09-01"}'</code></pre>
+        </div>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>-X POST</code></td><td>Use the POST method.</td></tr>
+                    <tr><td><code>-H "Content-Type: application/json"</code></td><td>Tell the server the body is JSON.</td></tr>
+                    <tr><td><code>-d '...'</code></td><td>The request body (the data to store).</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Example with PowerShell (Windows):</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">PowerShell &mdash; POST</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-bash"><code>Invoke-RestMethod -Uri http://127.0.0.1:8000/api/assignments/ `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"title": "Math Homework", "course": "Algebra", "due_date": "2026-09-01"}'</code></pre>
+        </div>
+        <p>
+            On success the server returns status <strong>201 Created</strong> and the saved object (notice that
+            <code>id</code>, <code>created_at</code>, and <code>updated_at</code> were added by Django, even though the
+            request did not send them):
+        </p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">JSON response &mdash; 201 Created</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-json"><code>{
+  "id": 2,
+  "title": "Math Homework",
+  "course": "Algebra",
+  "subject_teacher": "",
+  "description": "",
+  "due_date": "2026-09-01",
+  "status": "Pending",
+  "created_at": "2026-08-12T11:30:00Z",
+  "updated_at": "2026-08-12T11:30:00Z"
+}</code></pre>
+        </div>
+        <p>On failure (for example, <code>title</code> is missing) the server returns status <strong>400 Bad Request</strong> with a JSON object of errors:</p>
+        <div class="codeblock">
+            <div class="codeblock-head">
+                <span class="filepath">JSON response &mdash; 400 Bad Request</span>
+                <button class="copy-btn" type="button">
+                    <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <svg class="icon-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span class="copy-label">Copy</span>
+                </button>
+            </div>
+            <pre class="lang-json"><code>{
+  "title": ["This field is required."],
+  "due_date": ["This field is required."]
+}</code></pre>
+        </div>
+
+        <h3>13.5 Testing the POST with the Swagger page</h3>
+        <p>
+            Open <code>http://127.0.0.1:8000/api/docs/</code>. The page lists the endpoints. Expand
+            <code>POST /api/assignments/</code>, click &ldquo;Try it out&rdquo;, edit the example JSON, and click
+            &ldquo;Execute&rdquo;. This is the easiest way to test requests without installing any tool.
+        </p>
+
+        <h3>13.6 HTTP status codes you will see</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Code</th><th>Name</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>200</code></td><td>OK</td><td>The request succeeded (e.g. GET returned data).</td></tr>
+                    <tr><td><code>201</code></td><td>Created</td><td>The POST succeeded and a new record was created.</td></tr>
+                    <tr><td><code>400</code></td><td>Bad Request</td><td>The data sent was invalid (missing fields, bad date, bad status).</td></tr>
+                    <tr><td><code>404</code></td><td>Not Found</td><td>The URL does not match any route.</td></tr>
+                    <tr><td><code>500</code></td><td>Internal Server Error</td><td>The server code crashed. Usually a bug to fix.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="commands">
+        <h2><span class="sec-num">14</span> Command reference (quick list)</h2>
+
+        <h3>Virtual environment</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python -m venv venv</code></td><td>Create a new virtual environment in a folder called <code>venv</code>.</td></tr>
+                    <tr><td><code>venv\Scripts\activate</code></td><td>Activate it (Windows Command Prompt).</td></tr>
+                    <tr><td><code>venv\Scripts\Activate.ps1</code></td><td>Activate it (Windows PowerShell).</td></tr>
+                    <tr><td><code>source venv/Scripts/activate</code></td><td>Activate it (Git Bash on Windows).</td></tr>
+                    <tr><td><code>source venv/bin/activate</code></td><td>Activate it (macOS / Linux).</td></tr>
+                    <tr><td><code>deactivate</code></td><td>Leave the virtual environment.</td></tr>
+                    <tr><td><code>python --version</code></td><td>Check the Python version.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Packages (pip)</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>pip install -r requirements.txt</code></td><td>Install every package listed in the file.</td></tr>
+                    <tr><td><code>pip install &lt;package&gt;</code></td><td>Install one package (e.g. <code>pip install djangorestframework</code>).</td></tr>
+                    <tr><td><code>pip uninstall &lt;package&gt;</code></td><td>Remove one package.</td></tr>
+                    <tr><td><code>pip list</code></td><td>Show all installed packages.</td></tr>
+                    <tr><td><code>pip freeze &gt; requirements.txt</code></td><td>Save the exact installed versions into <code>requirements.txt</code>.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Django project and app</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>django-admin startproject config .</code></td><td>Create a new project called <code>config</code> in the current folder.</td></tr>
+                    <tr><td><code>python manage.py startapp assignments</code></td><td>Create a new app called <code>assignments</code> inside the project.</td></tr>
+                    <tr><td><code>python manage.py check</code></td><td>Check the project for problems without starting the server.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Server</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python manage.py runserver</code></td><td>Start the development server at http://127.0.0.1:8000/.</td></tr>
+                    <tr><td><code>python manage.py runserver 8001</code></td><td>Start the server on a different port.</td></tr>
+                    <tr><td><code>Ctrl + C</code></td><td>Stop the server.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Database / migrations</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python manage.py makemigrations</code></td><td>Create migration files for model changes.</td></tr>
+                    <tr><td><code>python manage.py migrate</code></td><td>Apply migrations to the database.</td></tr>
+                    <tr><td><code>python manage.py showmigrations</code></td><td>List migrations and whether they were applied.</td></tr>
+                    <tr><td><code>python manage.py sqlmigrate assignments 0001</code></td><td>Preview the SQL a migration will run.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Admin and shell</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>python manage.py createsuperuser</code></td><td>Create an admin user to log into <code>/admin/</code>.</td></tr>
+                    <tr><td><code>python manage.py shell</code></td><td>Open an interactive Python shell with Django and the models loaded.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Testing the API</h3>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+                <tbody>
+                    <tr><td><code>curl http://127.0.0.1:8000/api/assignments/</code></td><td>Send a GET request and print the JSON.</td></tr>
+                    <tr><td><code>curl -X POST http://127.0.0.1:8000/api/assignments/ -H "Content-Type: application/json" -d '{"title": "T", "due_date": "2026-09-01"}'</code></td><td>Send a POST request with a JSON body.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="troubleshooting">
+        <h2><span class="sec-num">15</span> Troubleshooting</h2>
+        <div class="tbl-wrap">
+            <table>
+                <thead><tr><th>Problem</th><th>Likely cause and fix</th></tr></thead>
+                <tbody>
+                    <tr><td><code>'python' is not recognized as an internal or external command</code></td><td>Python is not on PATH. Reinstall Python and tick &ldquo;Add Python to PATH&rdquo;, or use <code>py</code> instead of <code>python</code>.</td></tr>
+                    <tr><td><code>Couldn't import Django. Are you sure it's installed...</code></td><td>The venv is not activated, or packages were not installed. Run the activation command for your shell, then <code>pip install -r requirements.txt</code>.</td></tr>
+                    <tr><td><code>ModuleNotFoundError: No module named 'drf_spectacular'</code></td><td>drf-spectacular is missing. Install it with <code>pip install drf-spectacular</code>.</td></tr>
+                    <tr><td><code>ModuleNotFoundError: No module named 'rest_framework'</code></td><td>djangorestframework is missing. Install it with <code>pip install djangorestframework</code>.</td></tr>
+                    <tr><td><code>That port is already in use</code></td><td>Another program (or another server) is using port 8000. Run <code>python manage.py runserver 8001</code> instead.</td></tr>
+                    <tr><td><code>no such table: assignments_assignment</code></td><td>Migrations were not applied. Run <code>python manage.py migrate</code>.</td></tr>
+                    <tr><td><code>Migrations are not applied</code> (warning when running the server)</td><td>Run <code>python manage.py makemigrations</code> then <code>python manage.py migrate</code>.</td></tr>
+                    <tr><td>I changed the model but the database did not change</td><td>Models only affect the database after <code>makemigrations</code> and <code>migrate</code>.</td></tr>
+                    <tr><td>POST returns <code>400 Bad Request</code> with <code>"status": ["\"Bad\" is not a valid choice."]</code></td><td>The status value is not one of <code>Pending</code>, <code>In Progress</code>, <code>Completed</code>.</td></tr>
+                    <tr><td>The terminal still shows the global Python after activating</td><td>The activation command may not match your shell (see the table in section 3.2).</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="exercises">
+        <h2><span class="sec-num">16</span> Suggested order of exercises</h2>
+        <ol>
+            <li>Set up the venv and install <code>requirements.txt</code> (sections 3&ndash;4).</li>
+            <li>Run <code>python manage.py runserver</code> and open <code>http://127.0.0.1:8000/</code>.</li>
+            <li>Add an assignment through the HTML form and watch it appear in the list.</li>
+            <li>Open <code>http://127.0.0.1:8000/api/assignments/</code> to see the same data as JSON.</li>
+            <li>Send a POST with curl or the Swagger page, then GET again to confirm the new row.</li>
+            <li>Make a small change to the model (add a field, e.g. <code>priority</code>), run <code>makemigrations</code> and <code>migrate</code>, and observe the new column in the API.</li>
+        </ol>
+        <div class="note">
+            Next: continue with the <strong>Day 2</strong> notes to build the web page design with Django templates and
+            HTML &mdash; <code>docs/DAY_2_TEMPLATES_AND_HTML_GUIDE.html</code>.
+        </div>
+    </section>
+
+    <footer>
+        Day 1 Notes &mdash; Django Setup and GET/POST Guide.
+        Backend foundations: virtual environment, project and app setup, model, serializer, views, and URLs.
+    </footer>
+
+</main>
+</div>
+
+<script>
+    document.querySelectorAll('.codeblock').forEach((block) => {
+        const btn = block.querySelector('.copy-btn');
+        const codeEl = block.querySelector('pre code');
+        if (!btn || !codeEl) return;
+
+        btn.addEventListener('click', async () => {
+            const text = codeEl.textContent;
+            const label = btn.querySelector('.copy-label');
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (err) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            btn.classList.add('copied');
+            label.textContent = 'Copied!';
+            setTimeout(() => {
+                btn.classList.remove('copied');
+                label.textContent = 'Copy';
+            }, 1500);
+        });
+    });
+
+    const tocLinks = document.querySelectorAll('#toc a');
+    const sections = [...tocLinks].map((a) => document.querySelector(a.getAttribute('href')));
+
+    function setActive() {
+        let current = sections[0];
+        for (const sec of sections) {
+            if (window.scrollY >= sec.offsetTop - 90) current = sec;
+        }
+        tocLinks.forEach((a) => a.classList.remove('active'));
+        const link = document.querySelector('#toc a[href="#' + current.id + '"]');
+        if (link) link.classList.add('active');
+    }
+    window.addEventListener('scroll', setActive);
+    setActive();
+</script>
+
+</body>
+</html>
